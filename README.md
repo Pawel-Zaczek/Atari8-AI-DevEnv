@@ -1,41 +1,170 @@
 # Atari8-AI-DevEnv / Basic
 
-Oryginalny Atari BASIC sterowany przez AltirraBridge. Zrodlo `.bas` jest wpisywane do prawdziwego interpretera jako klawisze, wiec tokenizacja i wykonanie odbywaja sie wewnatrz Atari BASIC.
+Kompletne środowisko AI do programowania w oryginalnym Atari BASIC uruchamianym w Altirrze i sterowanym przez AltirraBridge.
 
-Wymagany legalnie posiadany 8 KB ROM BASIC:
+Źródło .bas jest wpisywane do prawdziwego interpretera, więc tokenizacja i wykonanie odbywają się wewnątrz Atari BASIC.
 
-```powershell
+## Instalacja krok po kroku
+
+### 1. Wymagania
+
+- Windows 10/11 x64.
+- Dostęp do Internetu.
+- PowerShell 5.1 lub nowszy.
+- Zalecany winget.
+- Prawo zapisu do C:\Atari8Dev.
+- Legalnie posiadany obraz ROM Atari BASIC o rozmiarze dokładnie 8192 bajtów.
+
+Repozytorium nie zawiera ROM-u Atari BASIC.
+
+### 2. Przygotuj ROM Atari BASIC
+
+Przykładowa lokalizacja:
+
+~~~text
+C:\ROMs\ATARIBAS.ROM
+~~~
+
+Sprawdź rozmiar:
+
+~~~powershell
+(Get-Item C:\ROMs\ATARIBAS.ROM).Length
+~~~
+
+Oczekiwany wynik:
+
+~~~text
+8192
+~~~
+
+### 3. Pobierz gałąź Basic
+
+~~~powershell
+git clone --branch Basic --single-branch https://github.com/Pawel-Zaczek/Atari8-AI-DevEnv.git Atari8-AI-Basic
+cd Atari8-AI-Basic
+~~~
+
+Jeśli nie masz Git, pobierz ZIP gałęzi Basic z GitHub, rozpakuj go i otwórz PowerShell w rozpakowanym katalogu.
+
+### 4. Uruchom instalator
+
+~~~powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-basic.ps1 -BasicRom C:\ROMs\ATARIBAS.ROM
-```
+~~~
 
-Bridge konfiguruje `basicrom` bez recznego Firmware Managera.
-Skills: `atari8bit` i `altirra-bridge`. Skill `mads` nie jest instalowany.
+Aby po instalacji automatycznie otworzyć VS Code:
 
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-basic.ps1 -BasicRom C:\ROMs\ATARIBAS.ROM -OpenVSCode
+~~~
 
-## Codex i GitHub Copilot
+Instalator kopiuje ROM do:
 
-Instalator przygotowuje lokalne narzędzia AI:
+~~~text
+C:\Atari8Dev\roms\ATARIBAS.ROM
+~~~
 
-- Node.js LTS, jeśli nie jest jeszcze dostępny,
-- Codex CLI przez `npm install -g @openai/codex@latest`,
-- oficjalne rozszerzenie VS Code `openai.chatgpt`,
-- `GitHub.copilot`,
-- `GitHub.copilot-chat`,
-- projektowe `AGENTS.md`,
-- `.github/copilot-instructions.md`,
-- projektowe Agent Skills w `.agents/skills/`.
+i konfiguruje Bridge przez klucz basicrom. Nie trzeba ręcznie otwierać Firmware Managera.
 
-Po pierwszej instalacji wymagane jest jednorazowe logowanie:
+### 5. Co instaluje skrypt
 
-```powershell
+- Git, Python i VS Code, jeśli ich brakuje.
+- Node.js LTS, jeśli jest potrzebny.
+- Codex CLI.
+- Rozszerzenia VS Code: openai.chatgpt, GitHub.copilot i GitHub.copilot-chat.
+- AltirraBridgeServer i AltirraSDL.
+- Repozytorium ilmenit/atari-800-skills.
+- Python venv i Python SDK AltirraBridge.
+- Skills: atari8bit i altirra-bridge.
+- Starter BASIC.
+
+Instalator waliduje źródło, uruchamia program w oryginalnym interpreterze Atari BASIC i sprawdza deterministyczny marker RAM.
+
+### 6. Sprawdź wynik instalacji
+
+Checker uruchamia się automatycznie. Możesz go uruchomić ponownie:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\check-atari8-ai-basic.ps1
+~~~
+
+Oczekiwany wynik końcowy:
+
+~~~text
+WYNIK: PASS
+~~~
+
+### 7. Zaloguj Codex
+
+~~~powershell
 codex
-```
+~~~
 
-oraz zalogowanie GitHub/Copilot w VS Code.
+Przy pierwszym uruchomieniu wykonaj logowanie do ChatGPT.
 
 Diagnostyka:
 
-```powershell
+~~~powershell
 codex --version
 codex doctor
-```
+~~~
+
+### 8. Zaloguj GitHub Copilot
+
+Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Instalator instaluje rozszerzenia Copilot automatycznie, ale logowanie pozostaje interaktywne.
+
+### 9. Otwórz starter projektu
+
+~~~powershell
+cd C:\Atari8Dev\projects\atari8-ai-basic
+code .
+~~~
+
+### 10. Edytuj i waliduj program BASIC
+
+Źródło startowe:
+
+~~~text
+src\main.bas
+~~~
+
+Walidacja:
+
+~~~powershell
+py -3 tools\validate_basic.py src\main.bas
+~~~
+
+Uruchomienie przez AltirraBridge:
+
+~~~powershell
+py -3 tools\run_basic_bridge.py
+~~~
+
+Program jest wpisywany przez emulowaną klawiaturę do oryginalnego interpretera, a test sprawdza wynik działania przez RAM.
+
+## Integracja AI
+
+Projekt używa:
+
+~~~text
+AGENTS.md
+.github\copilot-instructions.md
+.agents\skills\atari8bit
+.agents\skills\altirra-bridge
+~~~
+
+Skill mads nie jest instalowany w module BASIC.
+
+## Ponowna instalacja
+
+Ponowna instalacja wymaga ponownego wskazania ROM-u:
+
+~~~powershell
+.\install-atari8-ai-basic.ps1 -BasicRom C:\ROMs\ATARIBAS.ROM -Force
+~~~
+
+Z automatycznym otwarciem VS Code:
+
+~~~powershell
+.\install-atari8-ai-basic.ps1 -BasicRom C:\ROMs\ATARIBAS.ROM -Force -OpenVSCode
+~~~
