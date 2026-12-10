@@ -188,6 +188,16 @@ function Update-VSCodeNonInteractive {
     Refresh-Path
 }
 
+function Get-VSCodeVersion([string]$Code) {
+    $line = ((& $Code --version | Select-Object -First 1).ToString()).Trim()
+    try {
+        return [version]$line
+    }
+    catch {
+        throw "Nie udalo sie odczytac wersji VS Code: $line"
+    }
+}
+
 function Test-VSCodeExtension([string]$Code,[string]$ExtensionId) {
     $items = @(& $Code --list-extensions)
     return [bool]($items | Where-Object {
@@ -231,8 +241,14 @@ function Install-AIDeveloperTools([string]$Code) {
         throw "Nie znaleziono CLI VS Code po aktualizacji."
     }
 
-    Write-Host "VS Code:" -ForegroundColor DarkGray
-    & $Code --version | Select-Object -First 1 | Out-Host
+    $vsCodeVersion = Get-VSCodeVersion $Code
+    Write-Host ("VS Code: {0}" -f $vsCodeVersion) -ForegroundColor DarkGray
+
+    if ($vsCodeVersion -lt [version]"1.116.0") {
+        throw ("VS Code {0} jest zbyt stary. Wymagana jest wersja 1.116 lub nowsza, w ktorej Copilot Chat/Agent jest wbudowany." -f $vsCodeVersion)
+    }
+
+    Write-Host "GitHub Copilot Chat/Agent: wbudowany w VS Code >= 1.116" -ForegroundColor DarkGray
 
     $node = Command-Path @("node.exe","node")
     $npm = Command-Path @("npm.cmd","npm.exe","npm")
@@ -265,11 +281,7 @@ function Install-AIDeveloperTools([string]$Code) {
     }
 
     Install-VSCodeExtension $Code "openai.chatgpt" $true | Out-Null
-    Install-VSCodeExtension $Code "GitHub.copilot-chat" $true | Out-Null
 
-    # Osobne rozszerzenie inline jest przydatne, ale nie powinno blokowac
-    # instalacji Agent Mode / Copilot Chat.
-    Install-VSCodeExtension $Code "GitHub.copilot" $false | Out-Null
-
+    Write-Host "Copilot nie wymaga instalacji rozszerzenia. Po instalacji zaloguj GitHub w VS Code." -ForegroundColor DarkGray
     return $codex
 }

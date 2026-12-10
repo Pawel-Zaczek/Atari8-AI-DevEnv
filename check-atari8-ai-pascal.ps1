@@ -16,11 +16,13 @@ $code=Get-Command code -ErrorAction SilentlyContinue
 $codex=Get-Command codex -ErrorAction SilentlyContinue
 C "Codex CLI" ([bool]$codex) $(if($codex){(& $codex.Source --version 2>&1|Select-Object -First 1).ToString()}else{"brak"})
 if($code){
+  $vsCodeVersion=Get-VSCodeVersion $code.Source
+  C "VS Code >= 1.116" ($vsCodeVersion -ge [version]"1.116.0") $vsCodeVersion.ToString()
   C "VS Code Codex extension" (Test-VSCodeExtension $code.Source "openai.chatgpt") "openai.chatgpt"
-  $copilotBase=Test-VSCodeExtension $code.Source "GitHub.copilot"
-  $copilotChat=Test-VSCodeExtension $code.Source "GitHub.copilot-chat"
-  C "GitHub Copilot Chat/Agent" $copilotChat "GitHub.copilot-chat"
-  $baseStatus=if($copilotBase){"installed"}else{"optional/not installed"}
+  C "GitHub Copilot built-in" ($vsCodeVersion -ge [version]"1.116.0") "built into VS Code"
+}else{
+  C "VS Code" $false "brak"
+}
   Write-Host ("{0,-32} {1,-5} {2}"-f "GitHub Copilot inline","INFO",$baseStatus)
 }else{C "VS Code" $false "brak"}
 if((Test-Path $vp)-and(Test-Path $p)){
