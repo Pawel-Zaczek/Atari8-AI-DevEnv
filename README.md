@@ -16,6 +16,14 @@ Jeśli zapis do C:\Atari8Dev jest blokowany, uruchom PowerShell jako administrat
 
 ### 2. Pobierz gałąź ASM
 
+Najpierw przejdź do zwykłego katalogu roboczego. **Nie klonuj repozytorium w `C:\Windows\System32`.**
+
+~~~powershell
+New-Item -ItemType Directory -Force C:\Atari8Setup | Out-Null
+Set-Location C:\Atari8Setup
+~~~
+
+
 ~~~powershell
 git clone --branch ASM --single-branch https://github.com/Pawel-Zaczek/Atari8-AI-DevEnv.git Atari8-AI-ASM
 cd Atari8-AI-ASM
@@ -48,7 +56,7 @@ Bez -XLROM testy działają na firmware dostarczonym przez Altirrę.
 - Git, Python i VS Code, jeśli ich brakuje.
 - Node.js LTS, jeśli jest potrzebny.
 - Codex CLI przez @openai/codex@latest.
-- Rozszerzenia VS Code: openai.chatgpt, GitHub.copilot i GitHub.copilot-chat.
+- Rozszerzenia VS Code: openai.chatgpt i GitHub.copilot-chat; osobne GitHub.copilot (inline completions) jest instalowane opcjonalnie.
 - Aktualny MADS.
 - AltirraBridgeServer i AltirraSDL.
 - Repozytorium ilmenit/atari-800-skills.
@@ -95,7 +103,7 @@ codex doctor
 
 ### 7. Zaloguj GitHub Copilot
 
-Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Instalator instaluje rozszerzenia Copilot automatycznie, ale logowanie pozostaje interaktywne.
+Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Instalator wymaga GitHub Copilot Chat/Agent. Osobne rozszerzenie GitHub.copilot dla inline completions jest opcjonalne; logowanie pozostaje interaktywne.
 
 ### 8. Otwórz starter projektu
 
