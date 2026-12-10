@@ -48,7 +48,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-pasc
 - Git, Python i VS Code, jeśli ich brakuje.
 - Node.js LTS, jeśli jest potrzebny.
 - Codex CLI.
-- Rozszerzenia VS Code: openai.chatgpt i GitHub.copilot-chat; osobne GitHub.copilot (inline completions) jest instalowane opcjonalnie.
+- Rozszerzenie VS Code openai.chatgpt jest instalowane dla Codex. GitHub Copilot Chat/Agent jest wbudowany w VS Code 1.116+ i nie jest instalowany z Marketplace.
 - Mad Pascal.
 - MADS jako backend assemblera.
 - AltirraBridgeServer i AltirraSDL.
@@ -90,7 +90,7 @@ codex doctor
 
 ### 7. Zaloguj GitHub Copilot
 
-Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Instalator wymaga GitHub Copilot Chat/Agent. Osobne rozszerzenie GitHub.copilot dla inline completions jest opcjonalne; logowanie pozostaje interaktywne.
+Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. GitHub Copilot Chat/Agent jest wbudowany w VS Code 1.116+. Instalator jedynie sprawdza wersję VS Code; logowanie do GitHub pozostaje interaktywne.
 
 ### 8. Otwórz starter projektu
 
@@ -147,3 +147,8 @@ Z automatycznym otwarciem VS Code:
 ~~~powershell
 .\install-atari8-ai-pascal.ps1 -Force -OpenVSCode
 ~~~
+
+
+## GitHub Copilot w nowych wersjach VS Code
+
+Od VS Code 1.116 GitHub Copilot Chat/Agent jest wbudowany w VS Code. Instalator nie instaluje starego rozszerzenia `github.copilot-chat` z Marketplace. Wymagane jest aktualne VS Code oraz zalogowanie konta GitHub przez ikonę **Accounts**.
