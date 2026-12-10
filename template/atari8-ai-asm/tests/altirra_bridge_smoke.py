@@ -77,6 +77,54 @@ def test_pmg(a,xex,l):
     require(field_int(gt,'GRACTL')==0,'player output left on')
     require(field_int(gt,'HPOSP0')==0,'player position left active')
 
+def test_pmg_probe(a,xex,l,probe):
+    boot_to(a,xex,l,'frame')
+    vbi=a.peek16(0x224)
+    bp=a.bp_set(vbi)
+    try:
+        a.frame(3)
+        pc1=as_int(a.regs()['PC'])
+        if probe=='vbi1':
+            require(pc1==vbi,f'first VBI not reached: PC=${pc1:04X}, expected ${vbi:04X}')
+            return
+        require(pc1==vbi,f'first VBI not reached: PC=${pc1:04X}, expected ${vbi:04X}')
+        a.frame(3)
+        pc2=as_int(a.regs()['PC'])
+        if probe=='vbi2':
+            require(pc2==vbi,f'second VBI not reached: PC=${pc2:04X}, expected ${vbi:04X}')
+            return
+        require(pc2==vbi,f'second VBI not reached: PC=${pc2:04X}, expected ${vbi:04X}')
+    finally:
+        try: a.bp_clear(bp)
+        except Exception: pass
+
+    an=a.antic(); gt=a.gtia()
+    saved_dma=a.peek(l['saved_dma'],1)[0]
+    expected_dma=saved_dma | 0x18
+    if probe=='dmactl':
+        require(field_int(an,'DMACTL')==expected_dma,
+                f'DMACTL got ${field_int(an,"DMACTL"):02X}, expected ${expected_dma:02X}, saved=${saved_dma:02X}')
+        return
+    if probe=='pmbase':
+        require(field_int(an,'PMBASE')==0x40,f'PMBASE=${field_int(an,"PMBASE"):02X}')
+        return
+    if probe=='gtia':
+        require(field_int(gt,'HPOSP0')==100,f'HPOSP0={field_int(gt,"HPOSP0")}')
+        require(field_int(gt,'GRACTL')==2,f'GRACTL={field_int(gt,"GRACTL")}')
+        return
+    if probe=='cleanup':
+        hit(a,l,'frame',3)
+        a.consol(start=True)
+        hit(a,l,'cleanup_return',30)
+        a.consol()
+        require(a.peek(0x22F,1)[0]==a.peek(l['saved_dma'],1)[0],'DMA shadow leaked')
+        require(a.peek(0x2C0,1)[0]==a.peek(l['saved_color'],1)[0],'player color leaked')
+        gt=a.gtia()
+        require(field_int(gt,'GRACTL')==0,'player output left on')
+        require(field_int(gt,'HPOSP0')==0,'player position left active')
+        return
+    raise AssertionError(probe)
+
 def test_joystick(a,xex,l):
     boot_to(a,xex,l,'check_exit'); screen=a.peek16(0x58); require(a.peek(screen,2)==b'\x26\x11','neutral joystick display wrong')
     a.consol(start=True); hit(a,l,'done',30); a.consol()
@@ -109,7 +157,7 @@ def test_os_off(a,xex,l):
     require(a.peek16(0x224)==a.peek16(l['saved_vbi']),'OS-off VBI leaked'); require(field_int(a.antic(),'NMIEN')==0x40,'NMI mask not restored')
 
 def main():
-    cases=['bitmap-dli-vbi','pmg','pokey-tone','joystick','disk-read','disk-read-image','text-io','os-off-vbi']
+    cases=['bitmap-dli-vbi','pmg','pmg-vbi1','pmg-vbi2','pmg-dmactl','pmg-pmbase','pmg-gtia','pmg-cleanup','pokey-tone','joystick','disk-read','disk-read-image','text-io','os-off-vbi']
     ap=argparse.ArgumentParser()
     ap.add_argument('--bridge-exe',type=Path,required=True)
     ap.add_argument('--skills-root',type=Path,required=True)
@@ -118,7 +166,7 @@ def main():
     ap.add_argument('--standard',choices=['pal','ntsc','both'],default='both')
     ap.add_argument('--case',dest='case_name',choices=cases+['all'],default='all')
     o=ap.parse_args(); examples=o.skills_root/'examples'
-    source_for={'bitmap-dli-vbi':'bitmap-dli-vbi','pmg':'pmg','pokey-tone':'pokey-tone','joystick':'joystick','disk-read':'disk-read','disk-read-image':'disk-read','text-io':'text-io','os-off-vbi':'os-off-vbi'}
+    source_for={'bitmap-dli-vbi':'bitmap-dli-vbi','pmg':'pmg','pmg-vbi1':'pmg','pmg-vbi2':'pmg','pmg-dmactl':'pmg','pmg-pmbase':'pmg','pmg-gtia':'pmg','pmg-cleanup':'pmg','pokey-tone':'pokey-tone','joystick':'joystick','disk-read':'disk-read','disk-read-image':'disk-read','text-io':'text-io','os-off-vbi':'os-off-vbi'}
     standards=('pal','ntsc') if o.standard=='both' else (o.standard,)
     selected=cases if o.case_name=='all' else [o.case_name]
     source_names=sorted({source_for[name] for name in selected})
@@ -131,6 +179,7 @@ def main():
                     configure_stock(a,standard,o.rom); a.config('siopatch','off')
                     if case_name=='bitmap-dli-vbi': test_bitmap(a,*programs['bitmap-dli-vbi'])
                     elif case_name=='pmg': test_pmg(a,*programs['pmg'])
+                    elif case_name.startswith('pmg-'): test_pmg_probe(a,*programs['pmg'],case_name[4:])
                     elif case_name=='pokey-tone': test_pokey(a,*programs['pokey-tone'],standard)
                     elif case_name=='joystick': test_joystick(a,*programs['joystick'])
                     elif case_name=='disk-read': test_disk_no_drive(a,*programs['disk-read'])
