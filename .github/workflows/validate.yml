@@ -132,6 +132,9 @@ jobs:
       - name: PMG cleanup HPOSP0
         shell: powershell
         run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pmg-cleanup-hpos'
+      - name: Smoke PMG aggregate
+        shell: powershell
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pmg'
       - name: Smoke POKEY tone
         shell: powershell
         run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pokey-tone'

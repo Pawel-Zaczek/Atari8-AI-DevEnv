@@ -171,14 +171,15 @@ def test_os_off(a,xex,l):
     require(a.peek16(0x224)==a.peek16(l['saved_vbi']),'OS-off VBI leaked'); require(field_int(a.antic(),'NMIEN')==0x40,'NMI mask not restored')
 
 def main():
-    cases=['bitmap-dli-vbi','pmg','pmg-vbi1','pmg-vbi2','pmg-dmactl','pmg-pmbase','pmg-gtia','pmg-cleanup','pmg-cleanup-reach','pmg-cleanup-dma','pmg-cleanup-color','pmg-cleanup-gractl','pmg-cleanup-hpos','pokey-tone','joystick','disk-read','disk-read-image','text-io','os-off-vbi']
+    cases=['bitmap-dli-vbi','pmg','pokey-tone','joystick','disk-read','disk-read-image','text-io','os-off-vbi']
+    diagnostic_cases=['pmg-vbi1','pmg-vbi2','pmg-dmactl','pmg-pmbase','pmg-gtia','pmg-cleanup','pmg-cleanup-reach','pmg-cleanup-dma','pmg-cleanup-color','pmg-cleanup-gractl','pmg-cleanup-hpos']
     ap=argparse.ArgumentParser()
     ap.add_argument('--bridge-exe',type=Path,required=True)
     ap.add_argument('--skills-root',type=Path,required=True)
     ap.add_argument('--mads',type=Path,required=True)
     ap.add_argument('--rom',type=Path)
     ap.add_argument('--standard',choices=['pal','ntsc','both'],default='both')
-    ap.add_argument('--case',dest='case_name',choices=cases+['all'],default='all')
+    ap.add_argument('--case',dest='case_name',choices=cases+diagnostic_cases+['all'],default='all')
     o=ap.parse_args(); examples=o.skills_root/'examples'
     source_for={'bitmap-dli-vbi':'bitmap-dli-vbi','pmg':'pmg','pmg-vbi1':'pmg','pmg-vbi2':'pmg','pmg-dmactl':'pmg','pmg-pmbase':'pmg','pmg-gtia':'pmg','pmg-cleanup':'pmg','pmg-cleanup-reach':'pmg','pmg-cleanup-dma':'pmg','pmg-cleanup-color':'pmg','pmg-cleanup-gractl':'pmg','pmg-cleanup-hpos':'pmg','pokey-tone':'pokey-tone','joystick':'joystick','disk-read':'disk-read','disk-read-image':'disk-read','text-io':'text-io','os-off-vbi':'os-off-vbi'}
     standards=('pal','ntsc') if o.standard=='both' else (o.standard,)
