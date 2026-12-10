@@ -26,6 +26,14 @@ Git nie musi być wcześniej zainstalowany, jeśli repozytorium pobierzesz jako 
 
 ### 2. Wybierz moduł i pobierz właściwą gałąź
 
+Najpierw przejdź do zwykłego katalogu roboczego. **Nie klonuj repozytorium w `C:\Windows\System32`.**
+
+~~~powershell
+New-Item -ItemType Directory -Force C:\Atari8Setup | Out-Null
+Set-Location C:\Atari8Setup
+~~~
+
+
 ASM:
 
 ~~~powershell
@@ -92,7 +100,7 @@ codex doctor
 
 ### 6. Zaloguj GitHub Copilot
 
-Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Rozszerzenia GitHub.copilot i GitHub.copilot-chat są instalowane automatycznie, ale autoryzacja konta jest interaktywna.
+Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. GitHub Copilot Chat/Agent jest instalowany automatycznie. Osobne GitHub.copilot dla inline completions jest opcjonalne; autoryzacja konta jest interaktywna.
 
 ### 7. Otwórz utworzony projekt
 
