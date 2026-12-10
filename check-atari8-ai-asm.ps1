@@ -9,6 +9,18 @@ C "atari8bit skill" (Test-Path (Join-Path $p ".agents\skills\atari8bit\SKILL.md"
 C "mads skill" (Test-Path (Join-Path $p ".agents\skills\mads\SKILL.md")) "project skill"
 C "altirra-bridge skill" (Test-Path (Join-Path $p ".agents\skills\altirra-bridge\SKILL.md")) "project skill"
 C "Python venv" (Test-Path $vp) $vp
+$code=Get-Command code -ErrorAction SilentlyContinue
+$codex=Get-Command codex -ErrorAction SilentlyContinue
+C "Codex CLI" ([bool]$codex) $(if($codex){(& $codex.Source --version 2>&1 | Select-Object -First 1).ToString()}else{"brak"})
+C "AGENTS.md" (Test-Path (Join-Path $p "AGENTS.md")) "project instructions"
+C "Copilot instructions" (Test-Path (Join-Path $p ".github\copilot-instructions.md")) ".github/copilot-instructions.md"
+if($code){
+  C "VS Code Codex extension" (Test-VSCodeExtension $code.Source "openai.chatgpt") "openai.chatgpt"
+  C "GitHub Copilot extension" (Test-VSCodeExtension $code.Source "GitHub.copilot") "GitHub.copilot"
+  C "GitHub Copilot Chat" (Test-VSCodeExtension $code.Source "GitHub.copilot-chat") "GitHub.copilot-chat"
+}else{
+  C "VS Code" $false "brak"
+}
 if(Test-Path $vp){& $vp -c "import altirra_bridge, py65; print('imports OK')";C "Python packages" ($LASTEXITCODE -eq 0) "altirra_bridge + py65"}
 if ((Test-Path $vp) -and (Test-Path $p)){
   Push-Location $p

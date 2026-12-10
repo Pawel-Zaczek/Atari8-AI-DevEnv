@@ -101,3 +101,49 @@ function Install-BridgePython([string]$Py,[string]$BridgeRoot,[string]$Venv,[str
     if(Test-Path $req){& $vp -m pip install -r $req;if($LASTEXITCODE -ne 0) { throw "pip install skills requirements failed"}}
     return $vp
 }
+
+
+function Install-AIDeveloperTools([string]$Code) {
+    Write-Host "Instalacja/aktualizacja narzedzi AI..." -ForegroundColor Cyan
+
+    $node = Command-Path @("node.exe","node")
+    $npm = Command-Path @("npm.cmd","npm.exe","npm")
+    if (-not $node -or -not $npm) {
+        $node = Ensure-WingetTool "Node.js LTS" @("node.exe","node") @("OpenJS.NodeJS.LTS")
+        Refresh-Path
+        $npm = Command-Path @("npm.cmd","npm.exe","npm")
+    }
+    if (-not $npm) { throw "Nie znaleziono npm po instalacji Node.js." }
+
+    & $npm install -g "@openai/codex@latest"
+    if ($LASTEXITCODE -ne 0) { throw "Instalacja Codex CLI nie powiodla sie." }
+    Refresh-Path
+
+    $codex = Command-Path @("codex.cmd","codex.exe","codex")
+    if (-not $codex) { throw "Codex CLI zainstalowany, ale polecenie codex nie jest widoczne w PATH." }
+    & $codex --version
+    if ($LASTEXITCODE -ne 0) { throw "codex --version nie powiodlo sie." }
+
+    foreach ($extension in @("openai.chatgpt","GitHub.copilot","GitHub.copilot-chat")) {
+        & $Code --install-extension $extension --force
+        if ($LASTEXITCODE -ne 0) { throw "Nie udalo sie zainstalowac rozszerzenia VS Code: $extension" }
+    }
+
+    return $codex
+}
+
+function Test-VSCodeExtension([string]$Code,[string]$ExtensionId) {
+    $items = @(& $Code --list-extensions)
+    return [bool]($items | Where-Object { $_.Trim().ToLowerInvariant() -eq $ExtensionId.ToLowerInvariant() })
+}
+
+function Invoke-CodexDoctorNonFatal([string]$Codex) {
+    Write-Host ""
+    Write-Host "Codex Doctor (diagnostyka; logowanie moze wymagac interakcji):" -ForegroundColor Cyan
+    & $Codex doctor
+    $code = $LASTEXITCODE
+    if ($code -ne 0) {
+        Write-Warning "codex doctor zakonczyl sie kodem $code. Instalacja CLI jest poprawna, ale moze byc wymagane logowanie lub konfiguracja sieci."
+    }
+    return $code
+}

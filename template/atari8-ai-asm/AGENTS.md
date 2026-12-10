@@ -16,3 +16,11 @@ Rules:
 - Generate `.lab` and `.lst` for debug builds.
 - After source changes, build and run the smallest deterministic Bridge test.
 - Prefer RAM/register assertions over screenshots; screenshots are secondary evidence.
+
+
+## Codex and GitHub Copilot
+
+This project is designed for both local Codex and GitHub Copilot Agent Mode.
+Project skills live under `.agents/skills/`.
+Repository-wide Copilot guidance lives in `.github/copilot-instructions.md`.
+After changes, use the existing build/test commands instead of inventing a second toolchain.

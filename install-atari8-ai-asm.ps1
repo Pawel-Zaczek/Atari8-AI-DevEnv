@@ -11,6 +11,7 @@ New-Item -ItemType Directory -Force -Path $Tools,$Runtime,$Downloads,$Projects,(
 $git=Ensure-WingetTool "Git" @("git.exe","git") @("Git.Git")
 $py=Ensure-WingetTool "Python" @("py.exe","py") @("Python.Python.3.13","Python.Python.3.12")
 $code=Ensure-WingetTool "VS Code" @("code.cmd","code.exe","code") @("Microsoft.VisualStudioCode")
+$codex=Install-AIDeveloperTools $code
 Install-LatestRepoZip "tebe6502/Mad-Assembler" (Join-Path $Tools "MADS") $Downloads $Headers -Force:$Force
 Install-ReleaseAsset "nightly-bridge" "AltirraBridge-.*-windows-x86_64\.zip$" (Join-Path $Tools "AltirraBridge") $Downloads $Headers -Force:$Force
 Install-ReleaseAsset "nightly" "AltirraSDL-.*windows-x86_64\.zip$" (Join-Path $Tools "AltirraSDL") $Downloads $Headers -Force:$Force
@@ -32,4 +33,7 @@ if($XLROM){$args+=@("-XLROM",$XLROM)}
 if($LASTEXITCODE -ne 0){exit 1}
 Write-Host "INSTALACJA ASM AI: PASS" -ForegroundColor Green
 Write-Host "Upstream atari-800-skills regression jest osobno walidowany w CI na przypietym przez upstream MADS." -ForegroundColor DarkGray
+Invoke-CodexDoctorNonFatal $codex | Out-Null
+Write-Host "Jesli Codex nie jest zalogowany, uruchom w nowym terminalu: codex" -ForegroundColor Yellow
+Write-Host "Jesli Copilot nie jest zalogowany, uzyj ikony Accounts w VS Code i zaloguj sie do GitHub." -ForegroundColor Yellow
 if($OpenVSCode){& $code $Project}
