@@ -1,49 +1,12 @@
-# Atari8-AI-DevEnv
+# Atari8-AI-DevEnv / Basic
 
-Nowe, niezalezne srodowisko programistyczne Atari 8-bit nastawione na prace z agentami AI.
-Nie modyfikuje projektu `PaulusZaqu/Atari8-DevEnv`.
+Oryginalny Atari BASIC sterowany przez AltirraBridge. Zrodlo `.bas` jest wpisywane do prawdziwego interpretera jako klawisze, wiec tokenizacja i wykonanie odbywaja sie wewnatrz Atari BASIC.
 
-Projekt integruje dwa upstreamy:
+Wymagany legalnie posiadany 8 KB ROM BASIC:
 
-- `ilmenit/atari-800-skills` — wiedza domenowa Atari 8-bit i MADS,
-- `ilmenit/AltirraSDL` / AltirraBridge — programowalne testy pelnej maszyny.
-
-## Galezie
-
-| Galaz | Zastosowanie | Skills |
-|---|---|---|
-| `ASM` | MADS / 6502 + rozbudowane testy AltirraBridge | `atari8bit`, `mads`, `altirra-bridge` |
-| `Pascal` | Mad Pascal + MADS backend | `atari8bit`, `altirra-bridge` |
-| `Basic` | oryginalny Atari BASIC | `atari8bit`, `altirra-bridge` |
-
-## Docelowy katalog lokalny
-
-```text
-C:\Atari8Dev\
-├── tools\
-├── skills\
-│   └── atari-800-skills\
-├── runtime\
-│   └── python\atari8-ai\
-└── projects\
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-basic.ps1 -BasicRom C:\ROMs\ATARIBAS.ROM
 ```
 
-## Skills i AI
-
-Instalatory tworza projektowe katalogi:
-
-```text
-.agents\skills\
-.claude\skills\
-```
-
-i lacza do nich tylko potrzebne skille. `AGENTS.md` pozostaje krotkim opisem projektu;
-wiedza o Atari, MADS i AltirraBridge pochodzi ze skilli.
-
-## AltirraBridge zamiast Atari800 smoke tests
-
-Scenariusze z `ilmenit/atari-800-skills/scripts/emulator_smoke.py` zostaly przeniesione
-na Python SDK AltirraBridge. Nie wymagaja `pexpect` ani emulatora Atari800.
-Testy steruja `AltirraBridgeServer` bezposrednio i odczytuja CPU/RAM/ANTIC/GTIA/POKEY.
-
-Zobacz `docs/ARCHITECTURE.md` i `docs/ALTIRRABRIDGE_PORT.md`.
+Bridge konfiguruje `basicrom` bez recznego Firmware Managera.
+Skills: `atari8bit` i `altirra-bridge`. Skill `mads` nie jest instalowany.
