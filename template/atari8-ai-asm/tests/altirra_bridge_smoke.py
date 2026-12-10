@@ -112,17 +112,27 @@ def test_pmg_probe(a,xex,l,probe):
         require(field_int(gt,'HPOSP0')==100,f'HPOSP0={field_int(gt,"HPOSP0")}')
         require(field_int(gt,'GRACTL')==2,f'GRACTL={field_int(gt,"GRACTL")}')
         return
-    if probe=='cleanup':
+    if probe.startswith('cleanup'):
         hit(a,l,'frame',3)
         # Exact upstream Atari800 action: C D01F 09.
         a.hwpoke(0xD01F,0x09)
         hit(a,l,'cleanup_return',30)
-        require(a.peek(0x22F,1)[0]==a.peek(l['saved_dma'],1)[0],'DMA shadow leaked')
-        require(a.peek(0x2C0,1)[0]==a.peek(l['saved_color'],1)[0],'player color leaked')
+        if probe in ('cleanup','cleanup-reach'):
+            if probe=='cleanup-reach':
+                return
+        if probe in ('cleanup','cleanup-dma'):
+            require(a.peek(0x22F,1)[0]==a.peek(l['saved_dma'],1)[0],'DMA shadow leaked')
+            if probe=='cleanup-dma': return
+        if probe in ('cleanup','cleanup-color'):
+            require(a.peek(0x2C0,1)[0]==a.peek(l['saved_color'],1)[0],'player color leaked')
+            if probe=='cleanup-color': return
         gt=a.gtia()
-        require(field_int(gt,'GRACTL')==0,'player output left on')
-        require(field_int(gt,'HPOSP0')==0,'player position left active')
-        return
+        if probe in ('cleanup','cleanup-gractl'):
+            require(field_int(gt,'GRACTL')==0,'player output left on')
+            if probe=='cleanup-gractl': return
+        if probe in ('cleanup','cleanup-hpos'):
+            require(field_int(gt,'HPOSP0')==0,'player position left active')
+            return
     raise AssertionError(probe)
 
 def test_joystick(a,xex,l):
@@ -157,7 +167,7 @@ def test_os_off(a,xex,l):
     require(a.peek16(0x224)==a.peek16(l['saved_vbi']),'OS-off VBI leaked'); require(field_int(a.antic(),'NMIEN')==0x40,'NMI mask not restored')
 
 def main():
-    cases=['bitmap-dli-vbi','pmg','pmg-vbi1','pmg-vbi2','pmg-dmactl','pmg-pmbase','pmg-gtia','pmg-cleanup','pokey-tone','joystick','disk-read','disk-read-image','text-io','os-off-vbi']
+    cases=['bitmap-dli-vbi','pmg','pmg-vbi1','pmg-vbi2','pmg-dmactl','pmg-pmbase','pmg-gtia','pmg-cleanup','pmg-cleanup-reach','pmg-cleanup-dma','pmg-cleanup-color','pmg-cleanup-gractl','pmg-cleanup-hpos','pokey-tone','joystick','disk-read','disk-read-image','text-io','os-off-vbi']
     ap=argparse.ArgumentParser()
     ap.add_argument('--bridge-exe',type=Path,required=True)
     ap.add_argument('--skills-root',type=Path,required=True)
@@ -166,7 +176,7 @@ def main():
     ap.add_argument('--standard',choices=['pal','ntsc','both'],default='both')
     ap.add_argument('--case',dest='case_name',choices=cases+['all'],default='all')
     o=ap.parse_args(); examples=o.skills_root/'examples'
-    source_for={'bitmap-dli-vbi':'bitmap-dli-vbi','pmg':'pmg','pmg-vbi1':'pmg','pmg-vbi2':'pmg','pmg-dmactl':'pmg','pmg-pmbase':'pmg','pmg-gtia':'pmg','pmg-cleanup':'pmg','pokey-tone':'pokey-tone','joystick':'joystick','disk-read':'disk-read','disk-read-image':'disk-read','text-io':'text-io','os-off-vbi':'os-off-vbi'}
+    source_for={'bitmap-dli-vbi':'bitmap-dli-vbi','pmg':'pmg','pmg-vbi1':'pmg','pmg-vbi2':'pmg','pmg-dmactl':'pmg','pmg-pmbase':'pmg','pmg-gtia':'pmg','pmg-cleanup':'pmg','pmg-cleanup-reach':'pmg','pmg-cleanup-dma':'pmg','pmg-cleanup-color':'pmg','pmg-cleanup-gractl':'pmg','pmg-cleanup-hpos':'pmg','pokey-tone':'pokey-tone','joystick':'joystick','disk-read':'disk-read','disk-read-image':'disk-read','text-io':'text-io','os-off-vbi':'os-off-vbi'}
     standards=('pal','ntsc') if o.standard=='both' else (o.standard,)
     selected=cases if o.case_name=='all' else [o.case_name]
     source_names=sorted({source_for[name] for name in selected})

@@ -117,9 +117,21 @@ jobs:
       - name: PMG GTIA registers
         shell: powershell
         run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pmg-gtia'
-      - name: PMG cleanup
+      - name: PMG cleanup reach
         shell: powershell
-        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pmg-cleanup'
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pmg-cleanup-reach'
+      - name: PMG cleanup DMA shadow
+        shell: powershell
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pmg-cleanup-dma'
+      - name: PMG cleanup color shadow
+        shell: powershell
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pmg-cleanup-color'
+      - name: PMG cleanup GRACTL
+        shell: powershell
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pmg-cleanup-gractl'
+      - name: PMG cleanup HPOSP0
+        shell: powershell
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pmg-cleanup-hpos'
       - name: Smoke POKEY tone
         shell: powershell
         run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pokey-tone'
