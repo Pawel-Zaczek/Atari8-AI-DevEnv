@@ -68,9 +68,9 @@ def test_pmg(a,xex,l):
 
     # Finish the VBI before injecting START, as in the Atari800 test.
     hit(a,l,'frame',3)
-    a.consol(start=True)
+    # Exact upstream Atari800 action: C D01F 09.
+    a.hwpoke(0xD01F,0x09)
     hit(a,l,'cleanup_return',30)
-    a.consol()
     require(a.peek(0x22F,1)[0]==a.peek(l['saved_dma'],1)[0],'DMA shadow leaked')
     require(a.peek(0x2C0,1)[0]==a.peek(l['saved_color'],1)[0],'player color leaked')
     gt=a.gtia()
@@ -114,9 +114,9 @@ def test_pmg_probe(a,xex,l,probe):
         return
     if probe=='cleanup':
         hit(a,l,'frame',3)
-        a.consol(start=True)
+        # Exact upstream Atari800 action: C D01F 09.
+        a.hwpoke(0xD01F,0x09)
         hit(a,l,'cleanup_return',30)
-        a.consol()
         require(a.peek(0x22F,1)[0]==a.peek(l['saved_dma'],1)[0],'DMA shadow leaked')
         require(a.peek(0x2C0,1)[0]==a.peek(l['saved_color'],1)[0],'player color leaked')
         gt=a.gtia()
