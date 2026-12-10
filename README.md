@@ -11,15 +11,16 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-asm.
 Instalator:
 
 - instaluje/sprawdza Git, Python i VS Code,
-- pobiera MADS,
+- pobiera aktualny MADS,
 - pobiera AltirraBridgeServer i AltirraSDL,
 - klonuje `ilmenit/atari-800-skills`,
-- tworzy venv i instaluje Python SDK AltirraBridge + py65,
+- tworzy venv i instaluje Python SDK AltirraBridge + wymagania skills,
 - laczy skille `atari8bit`, `mads`, `altirra-bridge` do `.agents/skills` i `.claude/skills`,
-- uruchamia upstream `scripts/validate.py`,
 - buduje starter,
 - uruchamia test markera RAM,
 - uruchamia przeniesiona macierz `emulator_smoke.py` przez AltirraBridge dla PAL i NTSC.
+
+Upstreamowy `scripts/validate.py` jest walidowany osobnym jobem CI na dokladnie tym commitcie MADS, ktory przypina sam projekt `atari-800-skills`. Nie blokuje on lokalnej instalacji opartej na aktualnym MADS.
 
 Opcjonalny oryginalny XL OS ROM:
 

@@ -24,6 +24,30 @@ jobs:
           }
           python -m py_compile .\template\atari8-ai-asm\tools\build.py .\template\atari8-ai-asm\tests\bridge_harness.py .\template\atari8-ai-asm\tests\test_project_smoke.py .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py
 
+  skills-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Clone skills and build their pinned MADS
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fp-compiler
+          git clone --depth 1 https://github.com/ilmenit/atari-800-skills.git skills
+          git clone https://github.com/tebe6502/Mad-Assembler.git mads-source
+          git -C mads-source checkout ecc27e941c41d41dedce64de98162101fbef8261
+          cd mads-source
+          fpc -Mdelphi -O3 mads.pas
+      - name: Run upstream skills validation
+        shell: bash
+        run: |
+          python -m pip install -r skills/tests/requirements.txt
+          export MADS="$PWD/mads-source/mads"
+          python skills/scripts/validate.py
+
   altirra-bridge-runtime:
     runs-on: windows-latest
     timeout-minutes: 20
@@ -33,7 +57,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install test toolchain
+      - name: Install current Windows MADS, AltirraBridge and skills
         shell: powershell
         run: |
           . .\tools\install-common.ps1
@@ -62,19 +86,12 @@ jobs:
           if (-not $sdk) { throw "AltirraBridge sdk/python not found" }
 
           & $vp -m pip install $sdk.FullName
-          & $vp -m pip install -r (Join-Path $skills "tests\requirements.txt")
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
           "MADS=$mads" | Out-File -FilePath $env:GITHUB_ENV -Append
           "ALTIRRA_BRIDGE_EXE=$bridge" | Out-File -FilePath $env:GITHUB_ENV -Append
           "ATARI_SKILLS_ROOT=$skills" | Out-File -FilePath $env:GITHUB_ENV -Append
           "ATARI_VENV_PYTHON=$vp" | Out-File -FilePath $env:GITHUB_ENV -Append
-
-      - name: Upstream CPU/API validation
-        shell: powershell
-        run: |
-          & $env:ATARI_VENV_PYTHON (Join-Path $env:ATARI_SKILLS_ROOT "scripts\validate.py")
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: AltirraBridge PAL and NTSC smoke matrix
         shell: powershell

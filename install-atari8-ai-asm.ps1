@@ -26,12 +26,10 @@ $vp=Install-BridgePython $py (Join-Path $Tools "AltirraBridge") $Venv $SkillsRoo
 if ((Test-Path $Project) -and $Force) { Remove-Item $Project -Recurse -Force}
 if (-not (Test-Path $Project)){New-Item -ItemType Directory -Force -Path $Project|Out-Null;Copy-Item (Join-Path $PSScriptRoot "template\atari8-ai-asm\*") $Project -Recurse -Force}
 Install-AISkills $Project $SkillsRoot $vp $true
-Write-Host "Running upstream CPU/API validation..." -ForegroundColor Cyan
-& $vp (Join-Path $SkillsRoot "scripts\validate.py")
-if($LASTEXITCODE -ne 0) { throw "atari-800-skills validate.py failed"}
 $args=@("-Root",$Root)
 if($XLROM){$args+=@("-XLROM",$XLROM)}
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "check-atari8-ai-asm.ps1") @args
 if($LASTEXITCODE -ne 0){exit 1}
 Write-Host "INSTALACJA ASM AI: PASS" -ForegroundColor Green
+Write-Host "Upstream atari-800-skills regression jest osobno walidowany w CI na przypietym przez upstream MADS." -ForegroundColor DarkGray
 if($OpenVSCode){& $code $Project}
