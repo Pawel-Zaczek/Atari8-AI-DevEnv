@@ -1,62 +1,155 @@
 # Atari8-AI-DevEnv / ASM
 
-Kompletne srodowisko AI do Atari XL/XE + MADS + AltirraBridge.
+Kompletne środowisko AI do programowania Atari XL/XE w assemblerze 6502 z użyciem MADS, AltirraBridge, Codex i GitHub Copilot.
 
-## Instalacja
+## Instalacja krok po kroku
 
-```powershell
+### 1. Wymagania
+
+- Windows 10/11 x64.
+- Dostęp do Internetu.
+- PowerShell 5.1 lub nowszy.
+- Zalecany winget.
+- Prawo zapisu do C:\Atari8Dev.
+
+Jeśli zapis do C:\Atari8Dev jest blokowany, uruchom PowerShell jako administrator.
+
+### 2. Pobierz gałąź ASM
+
+~~~powershell
+git clone --branch ASM --single-branch https://github.com/Pawel-Zaczek/Atari8-AI-DevEnv.git Atari8-AI-ASM
+cd Atari8-AI-ASM
+~~~
+
+Jeśli nie masz Git, pobierz ZIP gałęzi ASM z GitHub, rozpakuj go i otwórz PowerShell w rozpakowanym katalogu.
+
+### 3. Uruchom instalator
+
+~~~powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-asm.ps1
-```
+~~~
 
-Instalator:
+Aby po instalacji automatycznie otworzyć VS Code:
 
-- instaluje/sprawdza Git, Python i VS Code,
-- pobiera aktualny MADS,
-- pobiera AltirraBridgeServer i AltirraSDL,
-- klonuje `ilmenit/atari-800-skills`,
-- tworzy venv i instaluje Python SDK AltirraBridge + wymagania skills,
-- laczy skille `atari8bit`, `mads`, `altirra-bridge` do `.agents/skills` i `.claude/skills`,
-- buduje starter,
-- uruchamia test markera RAM,
-- uruchamia przeniesiona macierz `emulator_smoke.py` przez AltirraBridge dla PAL i NTSC.
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-asm.ps1 -OpenVSCode
+~~~
 
-Upstreamowy `scripts/validate.py` jest walidowany osobnym jobem CI na dokladnie tym commitcie MADS, ktory przypina sam projekt `atari-800-skills`. Nie blokuje on lokalnej instalacji opartej na aktualnym MADS.
+Opcjonalnie możesz wskazać legalnie posiadany oryginalny XL OS ROM:
 
-Opcjonalny oryginalny XL OS ROM:
-
-```powershell
+~~~powershell
 .\install-atari8-ai-asm.ps1 -XLROM C:\ROMs\ATARIXL.ROM
-```
+~~~
 
-Bez `-XLROM` testy dzialaja na firmware dostarczonym przez Altirre; wynik nie jest wtedy deklaracja zgodnosci z konkretnym oryginalnym ROM-em.
+Bez -XLROM testy działają na firmware dostarczonym przez Altirrę.
 
+### 4. Co instaluje skrypt
 
-## Codex i GitHub Copilot
+- Git, Python i VS Code, jeśli ich brakuje.
+- Node.js LTS, jeśli jest potrzebny.
+- Codex CLI przez @openai/codex@latest.
+- Rozszerzenia VS Code: openai.chatgpt, GitHub.copilot i GitHub.copilot-chat.
+- Aktualny MADS.
+- AltirraBridgeServer i AltirraSDL.
+- Repozytorium ilmenit/atari-800-skills.
+- Python venv i Python SDK AltirraBridge.
+- Skills: atari8bit, mads i altirra-bridge.
+- Starter projektu ASM.
 
-Instalator przygotowuje lokalne narzędzia AI:
+Instalator buduje też przykładowy XEX i uruchamia testy AltirraBridge dla PAL i NTSC.
 
-- Node.js LTS, jeśli nie jest jeszcze dostępny,
-- Codex CLI przez `npm install -g @openai/codex@latest`,
-- oficjalne rozszerzenie VS Code `openai.chatgpt`,
-- `GitHub.copilot`,
-- `GitHub.copilot-chat`,
-- projektowe `AGENTS.md`,
-- `.github/copilot-instructions.md`,
-- projektowe Agent Skills w `.agents/skills/`.
+### 5. Sprawdź wynik instalacji
 
-Po pierwszej instalacji wymagane jest jednorazowe logowanie użytkownika:
+Checker uruchamia się automatycznie. Możesz go uruchomić ponownie:
 
-```powershell
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\check-atari8-ai-asm.ps1
+~~~
+
+Z własnym XL OS ROM:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\check-atari8-ai-asm.ps1 -XLROM C:\ROMs\ATARIXL.ROM
+~~~
+
+Oczekiwany wynik końcowy:
+
+~~~text
+WYNIK: PASS
+~~~
+
+### 6. Zaloguj Codex
+
+~~~powershell
 codex
-```
+~~~
 
-i zalogowanie konta GitHub/Copilot w VS Code.
+Przy pierwszym uruchomieniu wykonaj logowanie do ChatGPT.
 
-Diagnostyka Codex:
+Diagnostyka:
 
-```powershell
+~~~powershell
 codex --version
 codex doctor
-```
+~~~
 
-Checker środowiska weryfikuje obecność Codex CLI, rozszerzenia Codex, rozszerzeń Copilot, instrukcji projektu i skills.
+### 7. Zaloguj GitHub Copilot
+
+Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Instalator instaluje rozszerzenia Copilot automatycznie, ale logowanie pozostaje interaktywne.
+
+### 8. Otwórz starter projektu
+
+~~~powershell
+cd C:\Atari8Dev\projects\atari8-ai-asm
+code .
+~~~
+
+### 9. Zbuduj program ręcznie
+
+~~~powershell
+py -3 tools\build.py
+~~~
+
+Wynik:
+
+~~~text
+build\main.xex
+build\main.lab
+build\main.lst
+~~~
+
+### 10. Uruchom testy
+
+Najprościej ponownie użyć checkera:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\check-atari8-ai-asm.ps1
+~~~
+
+Pełny port upstreamowego emulator_smoke.py znajduje się w tests\altirra_bridge_smoke.py i obejmuje PAL oraz NTSC.
+
+## Integracja AI
+
+Projekt udostępnia:
+
+~~~text
+AGENTS.md
+.github\copilot-instructions.md
+.agents\skills\atari8bit
+.agents\skills\mads
+.agents\skills\altirra-bridge
+~~~
+
+oraz odpowiedniki skills pod .claude\skills\.
+
+## Ponowna instalacja
+
+~~~powershell
+.\install-atari8-ai-asm.ps1 -Force
+~~~
+
+Z automatycznym otwarciem VS Code:
+
+~~~powershell
+.\install-atari8-ai-asm.ps1 -Force -OpenVSCode
+~~~
