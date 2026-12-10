@@ -1,0 +1,4 @@
+# Atari 8-bit Mad Pascal AI project
+Target: Atari XL/XE. Primary language: Mad Pascal. MADS is backend only.
+Skills: `atari8bit`, `altirra-bridge`.
+Do not convert Pascal to assembler unless explicitly requested. Build and run Bridge marker tests after changes.
