@@ -1,49 +1,30 @@
-# Atari8-AI-DevEnv
+# Atari8-AI-DevEnv / ASM
 
-Nowe, niezalezne srodowisko programistyczne Atari 8-bit nastawione na prace z agentami AI.
-Nie modyfikuje projektu `PaulusZaqu/Atari8-DevEnv`.
+Kompletne srodowisko AI do Atari XL/XE + MADS + AltirraBridge.
 
-Projekt integruje dwa upstreamy:
+## Instalacja
 
-- `ilmenit/atari-800-skills` — wiedza domenowa Atari 8-bit i MADS,
-- `ilmenit/AltirraSDL` / AltirraBridge — programowalne testy pelnej maszyny.
-
-## Galezie
-
-| Galaz | Zastosowanie | Skills |
-|---|---|---|
-| `ASM` | MADS / 6502 + rozbudowane testy AltirraBridge | `atari8bit`, `mads`, `altirra-bridge` |
-| `Pascal` | Mad Pascal + MADS backend | `atari8bit`, `altirra-bridge` |
-| `Basic` | oryginalny Atari BASIC | `atari8bit`, `altirra-bridge` |
-
-## Docelowy katalog lokalny
-
-```text
-C:\Atari8Dev\
-├── tools\
-├── skills\
-│   └── atari-800-skills\
-├── runtime\
-│   └── python\atari8-ai\
-└── projects\
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-asm.ps1
 ```
 
-## Skills i AI
+Instalator:
 
-Instalatory tworza projektowe katalogi:
+- instaluje/sprawdza Git, Python i VS Code,
+- pobiera MADS,
+- pobiera AltirraBridgeServer i AltirraSDL,
+- klonuje `ilmenit/atari-800-skills`,
+- tworzy venv i instaluje Python SDK AltirraBridge + py65,
+- laczy skille `atari8bit`, `mads`, `altirra-bridge` do `.agents/skills` i `.claude/skills`,
+- uruchamia upstream `scripts/validate.py`,
+- buduje starter,
+- uruchamia test markera RAM,
+- uruchamia przeniesiona macierz `emulator_smoke.py` przez AltirraBridge dla PAL i NTSC.
 
-```text
-.agents\skills\
-.claude\skills\
+Opcjonalny oryginalny XL OS ROM:
+
+```powershell
+.\install-atari8-ai-asm.ps1 -XLROM C:\ROMs\ATARIXL.ROM
 ```
 
-i lacza do nich tylko potrzebne skille. `AGENTS.md` pozostaje krotkim opisem projektu;
-wiedza o Atari, MADS i AltirraBridge pochodzi ze skilli.
-
-## AltirraBridge zamiast Atari800 smoke tests
-
-Scenariusze z `ilmenit/atari-800-skills/scripts/emulator_smoke.py` zostaly przeniesione
-na Python SDK AltirraBridge. Nie wymagaja `pexpect` ani emulatora Atari800.
-Testy steruja `AltirraBridgeServer` bezposrednio i odczytuja CPU/RAM/ANTIC/GTIA/POKEY.
-
-Zobacz `docs/ARCHITECTURE.md` i `docs/ALTIRRABRIDGE_PORT.md`.
+Bez `-XLROM` testy dzialaja na firmware dostarczonym przez Altirre; wynik nie jest wtedy deklaracja zgodnosci z konkretnym oryginalnym ROM-em.
