@@ -3,7 +3,7 @@
 . "$PSScriptRoot\tools\install-common.ps1"
 $Headers=@{"User-Agent"="Atari8-AI-DevEnv";"Accept"="application/vnd.github+json"};$Tools=Join-Path $Root "tools";$Runtime=Join-Path $Root "runtime";$Downloads=Join-Path $Runtime "downloads";$Project=Join-Path $Root "projects\atari8-ai-basic";$SkillsRoot=Join-Path $Root "skills\atari-800-skills";$Venv=Join-Path $Runtime "python\atari8-ai";$Roms=Join-Path $Root "roms"
 New-Item -ItemType Directory -Force -Path $Tools,$Runtime,$Downloads,(Join-Path $Root "projects"),(Split-Path $SkillsRoot -Parent),$Roms|Out-Null
-$git=Ensure-WingetTool "Git" @("git.exe","git") @("Git.Git");$py=Ensure-WingetTool "Python" @("py.exe","py") @("Python.Python.3.13","Python.Python.3.12");$code=Ensure-WingetTool "VS Code" @("code.cmd","code") @("Microsoft.VisualStudioCode")
+$git=Ensure-WingetTool "Git" @("git.exe","git") @("Git.Git");$py=Ensure-WingetTool "Python" @("py.exe","py") @("Python.Python.3.13","Python.Python.3.12");$code=Ensure-WingetTool "VS Code" @("code.cmd","code") @("Microsoft.VisualStudioCode");$codex=Install-AIDeveloperTools $code
 Install-ReleaseAsset "nightly-bridge" "AltirraBridge-.*-windows-x86_64\.zip$" (Join-Path $Tools "AltirraBridge") $Downloads $Headers -Force:$Force;Install-ReleaseAsset "nightly" "AltirraSDL-.*windows-x86_64\.zip$" (Join-Path $Tools "AltirraSDL") $Downloads $Headers -Force:$Force;Sync-SkillsRepo $git $SkillsRoot
 $bridge=Find-One (Join-Path $Tools "AltirraBridge") @("AltirraBridgeServer.exe");$gui=Find-One (Join-Path $Tools "AltirraSDL") @("AltirraSDL.exe");$vp=Install-BridgePython $py (Join-Path $Tools "AltirraBridge") $Venv $SkillsRoot
 $src=(Resolve-Path -LiteralPath $BasicRom).Path;$rom=Join-Path $Roms "ATARIBAS.ROM";Copy-Item -LiteralPath $src -Destination $rom -Force;if ((Get-Item $rom).Length -ne 8192) { throw "Atari BASIC ROM musi miec 8192 bajtow."}
@@ -11,4 +11,4 @@ $env:ALTIRRA_BRIDGE_EXE=$bridge;$env:ATARI_EMULATOR=$gui;$env:ATARI_BASIC_ROM=$r
 if ((Test-Path $Project) -and $Force) { Remove-Item $Project -Recurse -Force};if (-not (Test-Path $Project)){New-Item -ItemType Directory -Force -Path $Project|Out-Null;Copy-Item (Join-Path $PSScriptRoot "template\atari8-ai-basic\*") $Project -Recurse -Force}
 Install-AISkills $Project $SkillsRoot $vp $false
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "check-atari8-ai-basic.ps1") -Root $Root
-if($LASTEXITCODE -ne 0){exit 1};Write-Host "INSTALACJA BASIC AI: PASS" -ForegroundColor Green;if($OpenVSCode){& $code $Project}
+if($LASTEXITCODE -ne 0){exit 1};Write-Host "INSTALACJA BASIC AI: PASS" -ForegroundColor Green;Invoke-CodexDoctorNonFatal $codex | Out-Null;Write-Host "Jesli Codex nie jest zalogowany, uruchom: codex" -ForegroundColor Yellow;Write-Host "Jesli Copilot nie jest zalogowany, zaloguj GitHub w VS Code." -ForegroundColor Yellow;if($OpenVSCode){& $code $Project}

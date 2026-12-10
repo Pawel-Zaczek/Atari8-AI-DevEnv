@@ -7,6 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - shell: powershell
         run: |
-          $e=$null;[System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path .\install-atari8-ai-basic.ps1),[ref]$null,[ref]$e)|Out-Null;if($e.Count){$e|Format-List;exit 1}
+          $files=@(".\install-atari8-ai-basic.ps1",".\check-atari8-ai-basic.ps1",".\tools\install-common.ps1")
+          foreach($file in $files){$e=$null;[System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file),[ref]$null,[ref]$e)|Out-Null;if($e.Count){$e|Format-List;exit 1}}
           py -3 -m py_compile .\template\atari8-ai-basic\tools\validate_basic.py .\template\atari8-ai-basic\tools\run_basic_bridge.py .\template\atari8-ai-basic\tests\bridge_harness.py .\template\atari8-ai-basic\tests\test_basic_bridge.py
           py -3 .\template\atari8-ai-basic\tools\validate_basic.py .\template\atari8-ai-basic\src\main.bas
