@@ -1,41 +1,141 @@
 # Atari8-AI-DevEnv / Pascal
 
-Mad Pascal + MADS backend + AltirraBridge + skills `atari8bit` and `altirra-bridge`.
-Skill `mads` nie jest eksponowany jako glowny skill projektu, aby agent nie zamienial kodu Pascal na ASM bez polecenia.
+Kompletne środowisko AI do programowania Atari XL/XE w Mad Pascal, z MADS jako backendem, AltirraBridge, Codex i GitHub Copilot.
 
-Instalacja:
+## Instalacja krok po kroku
 
-```powershell
+### 1. Wymagania
+
+- Windows 10/11 x64.
+- Dostęp do Internetu.
+- PowerShell 5.1 lub nowszy.
+- Zalecany winget.
+- Prawo zapisu do C:\Atari8Dev.
+
+Jeśli zapis do C:\Atari8Dev jest blokowany, uruchom PowerShell jako administrator.
+
+### 2. Pobierz gałąź Pascal
+
+~~~powershell
+git clone --branch Pascal --single-branch https://github.com/Pawel-Zaczek/Atari8-AI-DevEnv.git Atari8-AI-Pascal
+cd Atari8-AI-Pascal
+~~~
+
+Jeśli nie masz Git, pobierz ZIP gałęzi Pascal z GitHub, rozpakuj go i otwórz PowerShell w rozpakowanym katalogu.
+
+### 3. Uruchom instalator
+
+~~~powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-pascal.ps1
-```
+~~~
 
+Aby po instalacji automatycznie otworzyć VS Code:
 
-## Codex i GitHub Copilot
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-pascal.ps1 -OpenVSCode
+~~~
 
-Instalator przygotowuje lokalne narzędzia AI:
+### 4. Co instaluje skrypt
 
-- Node.js LTS, jeśli nie jest jeszcze dostępny,
-- Codex CLI przez `npm install -g @openai/codex@latest`,
-- oficjalne rozszerzenie VS Code `openai.chatgpt`,
-- `GitHub.copilot`,
-- `GitHub.copilot-chat`,
-- projektowe `AGENTS.md`,
-- `.github/copilot-instructions.md`,
-- projektowe Agent Skills w `.agents/skills/`.
+- Git, Python i VS Code, jeśli ich brakuje.
+- Node.js LTS, jeśli jest potrzebny.
+- Codex CLI.
+- Rozszerzenia VS Code: openai.chatgpt, GitHub.copilot i GitHub.copilot-chat.
+- Mad Pascal.
+- MADS jako backend assemblera.
+- AltirraBridgeServer i AltirraSDL.
+- Repozytorium ilmenit/atari-800-skills.
+- Python venv i Python SDK AltirraBridge.
+- Skills: atari8bit i altirra-bridge.
+- Starter projektu Pascal.
 
-Po pierwszej instalacji wymagane jest jednorazowe logowanie użytkownika:
+Skill mads nie jest eksponowany jako główny skill projektu, aby agent nie przepisywał kodu Pascal na assembler bez polecenia.
 
-```powershell
+### 5. Sprawdź wynik instalacji
+
+Checker uruchamia się automatycznie. Możesz go uruchomić ponownie:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\check-atari8-ai-pascal.ps1
+~~~
+
+Oczekiwany wynik końcowy:
+
+~~~text
+WYNIK: PASS
+~~~
+
+### 6. Zaloguj Codex
+
+~~~powershell
 codex
-```
+~~~
 
-i zalogowanie konta GitHub/Copilot w VS Code.
+Przy pierwszym uruchomieniu wykonaj logowanie do ChatGPT.
 
-Diagnostyka Codex:
+Diagnostyka:
 
-```powershell
+~~~powershell
 codex --version
 codex doctor
-```
+~~~
 
-Checker środowiska weryfikuje obecność Codex CLI, rozszerzenia Codex, rozszerzeń Copilot, instrukcji projektu i skills.
+### 7. Zaloguj GitHub Copilot
+
+Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Instalator instaluje rozszerzenia Copilot automatycznie, ale logowanie pozostaje interaktywne.
+
+### 8. Otwórz starter projektu
+
+~~~powershell
+cd C:\Atari8Dev\projects\atari8-ai-pascal
+code .
+~~~
+
+### 9. Zbuduj program ręcznie
+
+~~~powershell
+py -3 tools\build_pascal.py
+~~~
+
+Pipeline:
+
+~~~text
+main.pas
+  -> mp.exe
+  -> main.a65
+  -> mads.exe
+  -> main.xex
+~~~
+
+### 10. Uruchom weryfikację AltirraBridge
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\check-atari8-ai-pascal.ps1
+~~~
+
+Checker sprawdza między innymi build programu i deterministyczny marker RAM.
+
+## Integracja AI
+
+Projekt używa:
+
+~~~text
+AGENTS.md
+.github\copilot-instructions.md
+.agents\skills\atari8bit
+.agents\skills\altirra-bridge
+~~~
+
+oraz odpowiedników skills pod .claude\skills\.
+
+## Ponowna instalacja
+
+~~~powershell
+.\install-atari8-ai-pascal.ps1 -Force
+~~~
+
+Z automatycznym otwarciem VS Code:
+
+~~~powershell
+.\install-atari8-ai-pascal.ps1 -Force -OpenVSCode
+~~~
