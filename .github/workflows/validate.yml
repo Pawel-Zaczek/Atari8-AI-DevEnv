@@ -1,0 +1,11 @@
+name: Validate Pascal branch
+on: [push, pull_request]
+jobs:
+  syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: |
+          $e=$null;[System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path .\install-atari8-ai-pascal.ps1),[ref]$null,[ref]$e)|Out-Null;if($e.Count){$e|Format-List;exit 1}
+          py -3 -m py_compile .\template\atari8-ai-pascal\tools\build_pascal.py .\template\atari8-ai-pascal\tests\bridge_harness.py .\template\atari8-ai-pascal\tests\test_pascal_bridge.py
