@@ -1,47 +1,149 @@
 # Atari8-AI-DevEnv
-Środowisko programistyczne Atari 8-bit nastawione na prace z agentami AI.
 
-Projekt integruje dwa upstreamy:
+Środowisko programistyczne Atari 8-bit przygotowane do pracy z Codex, GitHub Copilot, pakietem atari-800-skills oraz AltirraBridge.
 
-- `ilmenit/atari-800-skills` — wiedza domenowa Atari 8-bit i MADS,
-- `ilmenit/AltirraSDL` / AltirraBridge — programowalne testy pelnej maszyny.
+## Moduły
 
-## Galezie
-
-| Galaz | Zastosowanie | Skills |
+| Gałąź | Zastosowanie | Główne narzędzia |
 |---|---|---|
-| `ASM` | MADS / 6502 + rozbudowane testy AltirraBridge | `atari8bit`, `mads`, `altirra-bridge` |
-| `Pascal` | Mad Pascal + MADS backend | `atari8bit`, `altirra-bridge` |
-| `Basic` | oryginalny Atari BASIC | `atari8bit`, `altirra-bridge` |
+| ASM | assembler 6502 | MADS + AltirraBridge |
+| Pascal | Mad Pascal | Mad Pascal + MADS + AltirraBridge |
+| Basic | oryginalny Atari BASIC | Atari BASIC ROM + AltirraBridge |
 
-## Docelowy katalog lokalny
+## Instalacja krok po kroku
 
-```text
+### 1. Wymagania
+
+- Windows 10 lub Windows 11 x64.
+- Dostęp do Internetu.
+- PowerShell 5.1 lub nowszy.
+- Zalecany winget.
+- Prawo zapisu do C:\Atari8Dev.
+
+Jeśli zapis do C:\Atari8Dev jest blokowany, uruchom PowerShell jako administrator.
+
+Git nie musi być wcześniej zainstalowany, jeśli repozytorium pobierzesz jako ZIP. Instalatory potrafią doinstalować Git, Python, VS Code i Node.js.
+
+### 2. Wybierz moduł i pobierz właściwą gałąź
+
+ASM:
+
+~~~powershell
+git clone --branch ASM --single-branch https://github.com/Pawel-Zaczek/Atari8-AI-DevEnv.git Atari8-AI-ASM
+cd Atari8-AI-ASM
+~~~
+
+Pascal:
+
+~~~powershell
+git clone --branch Pascal --single-branch https://github.com/Pawel-Zaczek/Atari8-AI-DevEnv.git Atari8-AI-Pascal
+cd Atari8-AI-Pascal
+~~~
+
+BASIC:
+
+~~~powershell
+git clone --branch Basic --single-branch https://github.com/Pawel-Zaczek/Atari8-AI-DevEnv.git Atari8-AI-Basic
+cd Atari8-AI-Basic
+~~~
+
+Jeśli nie masz Git, wybierz na GitHub właściwą gałąź, użyj Code -> Download ZIP, rozpakuj archiwum i otwórz PowerShell w rozpakowanym katalogu.
+
+### 3. Uruchom instalator
+
+ASM:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-asm.ps1
+~~~
+
+Pascal:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-pascal.ps1
+~~~
+
+BASIC wymaga legalnie posiadanego ROM Atari BASIC o rozmiarze dokładnie 8192 bajtów:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-basic.ps1 -BasicRom C:\ROMs\ATARIBAS.ROM
+~~~
+
+### 4. Poczekaj na automatyczną walidację
+
+Instalator sprawdza lub instaluje wymagane narzędzia, pobiera właściwy toolchain, AltirraBridge i skills, tworzy Python venv, instaluje Codex CLI oraz rozszerzenia VS Code, tworzy starter projektu i uruchamia checker.
+
+Poprawna instalacja kończy się wynikiem PASS.
+
+### 5. Zaloguj Codex
+
+~~~powershell
+codex
+~~~
+
+Przy pierwszym uruchomieniu wykonaj jednorazowe logowanie do ChatGPT.
+
+Diagnostyka:
+
+~~~powershell
+codex --version
+codex doctor
+~~~
+
+### 6. Zaloguj GitHub Copilot
+
+Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Rozszerzenia GitHub.copilot i GitHub.copilot-chat są instalowane automatycznie, ale autoryzacja konta jest interaktywna.
+
+### 7. Otwórz utworzony projekt
+
+ASM:
+
+~~~powershell
+cd C:\Atari8Dev\projects\atari8-ai-asm
+code .
+~~~
+
+Pascal:
+
+~~~powershell
+cd C:\Atari8Dev\projects\atari8-ai-pascal
+code .
+~~~
+
+BASIC:
+
+~~~powershell
+cd C:\Atari8Dev\projects\atari8-ai-basic
+code .
+~~~
+
+## Wspólna struktura katalogów
+
+~~~text
 C:\Atari8Dev\
 ├── tools\
 ├── skills\
 │   └── atari-800-skills\
 ├── runtime\
 │   └── python\atari8-ai\
+├── roms\
 └── projects\
-```
+~~~
 
-## Skills i AI
+## Integracja AI
 
-Instalatory tworza projektowe katalogi:
+Startery korzystają z AGENTS.md, .github\copilot-instructions.md, .agents\skills\ i .claude\skills\.
 
-```text
-.agents\skills\
-.claude\skills\
-```
+## AltirraBridge
 
-i lacza do nich tylko potrzebne skille. `AGENTS.md` pozostaje krotkim opisem projektu;
-wiedza o Atari, MADS i AltirraBridge pochodzi ze skilli.
+Scenariusze z ilmenit/atari-800-skills/scripts/emulator_smoke.py zostały przeniesione na Python SDK AltirraBridge. Szczegóły znajdują się w docs/ARCHITECTURE.md i docs/ALTIRRABRIDGE_PORT.md.
 
-## AltirraBridge zamiast Atari800 smoke tests
+## Ponowna instalacja
 
-Scenariusze z `ilmenit/atari-800-skills/scripts/emulator_smoke.py` zostaly przeniesione
-na Python SDK AltirraBridge. Nie wymagaja `pexpect` ani emulatora Atari800.
-Testy steruja `AltirraBridgeServer` bezposrednio i odczytuja CPU/RAM/ANTIC/GTIA/POKEY.
+Każdy moduł można odtworzyć z parametrem -Force. Przykład ASM:
 
-Zobacz `docs/ARCHITECTURE.md` i `docs/ALTIRRABRIDGE_PORT.md`.
+~~~powershell
+.\install-atari8-ai-asm.ps1 -Force
+~~~
+
+Szczegółowe instrukcje znajdują się w README odpowiedniej gałęzi.
