@@ -35,5 +35,5 @@ Write-Host "INSTALACJA ASM AI: PASS" -ForegroundColor Green
 Write-Host "Upstream atari-800-skills regression jest osobno walidowany w CI na przypietym przez upstream MADS." -ForegroundColor DarkGray
 
 Write-Host "Po instalacji uruchom recznie: codex  (logowanie) oraz opcjonalnie: codex doctor" -ForegroundColor Yellow
-Write-Host "Jesli Copilot nie jest zalogowany, uzyj ikony Accounts w VS Code i zaloguj sie do GitHub." -ForegroundColor Yellow
+Write-Host "GitHub Copilot jest wbudowany w VS Code. Zaloguj GitHub przez ikonę Accounts w VS Code." -ForegroundColor Yellow
 if($OpenVSCode){& $code $Project}
