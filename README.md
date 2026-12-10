@@ -100,7 +100,7 @@ codex doctor
 
 ### 6. Zaloguj GitHub Copilot
 
-Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. GitHub Copilot Chat/Agent jest instalowany automatycznie. Osobne GitHub.copilot dla inline completions jest opcjonalne; autoryzacja konta jest interaktywna.
+Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. GitHub Copilot Chat/Agent jest wbudowany w VS Code 1.116+. Instalator sprawdza wersję VS Code, a autoryzacja konta GitHub jest interaktywna.
 
 ### 7. Otwórz utworzony projekt
 
