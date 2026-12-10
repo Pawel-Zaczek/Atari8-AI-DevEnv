@@ -79,7 +79,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-basi
 
 ### 4. Poczekaj na automatyczną walidację
 
-Instalator sprawdza lub instaluje wymagane narzędzia, pobiera właściwy toolchain, AltirraBridge i skills, tworzy Python venv, instaluje Codex CLI oraz rozszerzenia VS Code, tworzy starter projektu i uruchamia checker.
+Instalator sprawdza lub instaluje wymagane narzędzia, pobiera właściwy toolchain, AltirraBridge i skills, tworzy Python venv, instaluje Codex CLI oraz rozszerzenie Codex do VS Code, sprawdza wersję VS Code dla wbudowanego Copilota, tworzy starter projektu i uruchamia checker.
 
 Poprawna instalacja kończy się wynikiem PASS.
 
