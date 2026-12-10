@@ -39,6 +39,14 @@ Oczekiwany wynik:
 
 ### 3. Pobierz gałąź Basic
 
+Najpierw przejdź do zwykłego katalogu roboczego. **Nie klonuj repozytorium w `C:\Windows\System32`.**
+
+~~~powershell
+New-Item -ItemType Directory -Force C:\Atari8Setup | Out-Null
+Set-Location C:\Atari8Setup
+~~~
+
+
 ~~~powershell
 git clone --branch Basic --single-branch https://github.com/Pawel-Zaczek/Atari8-AI-DevEnv.git Atari8-AI-Basic
 cd Atari8-AI-Basic
@@ -71,7 +79,7 @@ i konfiguruje Bridge przez klucz basicrom. Nie trzeba ręcznie otwierać Firmwar
 - Git, Python i VS Code, jeśli ich brakuje.
 - Node.js LTS, jeśli jest potrzebny.
 - Codex CLI.
-- Rozszerzenia VS Code: openai.chatgpt, GitHub.copilot i GitHub.copilot-chat.
+- Rozszerzenia VS Code: openai.chatgpt i GitHub.copilot-chat; osobne GitHub.copilot (inline completions) jest instalowane opcjonalnie.
 - AltirraBridgeServer i AltirraSDL.
 - Repozytorium ilmenit/atari-800-skills.
 - Python venv i Python SDK AltirraBridge.
@@ -111,7 +119,7 @@ codex doctor
 
 ### 8. Zaloguj GitHub Copilot
 
-Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Instalator instaluje rozszerzenia Copilot automatycznie, ale logowanie pozostaje interaktywne.
+Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Instalator wymaga GitHub Copilot Chat/Agent. Osobne rozszerzenie GitHub.copilot dla inline completions jest opcjonalne; logowanie pozostaje interaktywne.
 
 ### 9. Otwórz starter projektu
 
