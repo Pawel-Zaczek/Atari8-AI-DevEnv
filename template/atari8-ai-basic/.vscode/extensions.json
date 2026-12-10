@@ -1,7 +1,5 @@
 {
   "recommendations": [
-    "openai.chatgpt",
-    "GitHub.copilot-chat",
-    "GitHub.copilot"
+    "openai.chatgpt"
   ]
 }

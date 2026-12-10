@@ -188,6 +188,11 @@ function Update-VSCodeNonInteractive {
     Refresh-Path
 }
 
+function Get-VSCodeVersion([string]$Code) {
+    $line = ((& $Code --version | Select-Object -First 1).ToString()).Trim()
+    try { return [version]$line }
+    catch { throw "Nie udalo sie odczytac wersji VS Code: $line" }
+}
 function Test-VSCodeExtension([string]$Code,[string]$ExtensionId) {
     $items = @(& $Code --list-extensions)
     return [bool]($items | Where-Object {
@@ -219,57 +224,40 @@ function Install-VSCodeExtension([string]$Code,[string]$ExtensionId,[bool]$Requi
 
 function Install-AIDeveloperTools([string]$Code) {
     Write-Host "Instalacja/aktualizacja narzedzi AI..." -ForegroundColor Cyan
-
     $env:NPM_CONFIG_FUND = "false"
     $env:NPM_CONFIG_AUDIT = "false"
     $env:NPM_CONFIG_UPDATE_NOTIFIER = "false"
 
     Update-VSCodeNonInteractive
-
     $Code = Command-Path @("code.cmd","code.exe","code")
-    if (-not $Code) {
-        throw "Nie znaleziono CLI VS Code po aktualizacji."
-    }
+    if (-not $Code) { throw "Nie znaleziono CLI VS Code po aktualizacji." }
 
-    Write-Host "VS Code:" -ForegroundColor DarkGray
-    & $Code --version | Select-Object -First 1 | Out-Host
+    $vsCodeVersion = Get-VSCodeVersion $Code
+    Write-Host ("VS Code: {0}" -f $vsCodeVersion) -ForegroundColor DarkGray
+    if ($vsCodeVersion -lt [version]"1.116.0") {
+        throw ("VS Code {0} jest zbyt stary. Wymagana jest wersja 1.116 lub nowsza, w ktorej Copilot Chat/Agent jest wbudowany." -f $vsCodeVersion)
+    }
+    Write-Host "GitHub Copilot Chat/Agent: wbudowany w VS Code >= 1.116" -ForegroundColor DarkGray
 
     $node = Command-Path @("node.exe","node")
     $npm = Command-Path @("npm.cmd","npm.exe","npm")
-
     if (-not $node -or -not $npm) {
         $node = Ensure-WingetTool "Node.js LTS" @("node.exe","node") @("OpenJS.NodeJS.LTS")
         Refresh-Path
         $npm = Command-Path @("npm.cmd","npm.exe","npm")
     }
-
-    if (-not $npm) {
-        throw "Nie znaleziono npm po instalacji Node.js."
-    }
+    if (-not $npm) { throw "Nie znaleziono npm po instalacji Node.js." }
 
     & $npm install -g "@openai/codex@latest" --no-audit --no-fund | Out-Host
-    if ($LASTEXITCODE -ne 0) {
-        throw "Instalacja Codex CLI nie powiodla sie."
-    }
-
+    if ($LASTEXITCODE -ne 0) { throw "Instalacja Codex CLI nie powiodla sie." }
     Refresh-Path
 
     $codex = Command-Path @("codex.cmd","codex.exe","codex")
-    if (-not $codex) {
-        throw "Codex CLI zainstalowany, ale polecenie codex nie jest widoczne w PATH."
-    }
-
+    if (-not $codex) { throw "Codex CLI zainstalowany, ale polecenie codex nie jest widoczne w PATH." }
     & $codex --version | Out-Host
-    if ($LASTEXITCODE -ne 0) {
-        throw "codex --version nie powiodlo sie."
-    }
+    if ($LASTEXITCODE -ne 0) { throw "codex --version nie powiodlo sie." }
 
     Install-VSCodeExtension $Code "openai.chatgpt" $true | Out-Null
-    Install-VSCodeExtension $Code "GitHub.copilot-chat" $true | Out-Null
-
-    # Osobne rozszerzenie inline jest przydatne, ale nie powinno blokowac
-    # instalacji Agent Mode / Copilot Chat.
-    Install-VSCodeExtension $Code "GitHub.copilot" $false | Out-Null
-
+    Write-Host "Copilot nie wymaga instalacji rozszerzenia. Po instalacji zaloguj GitHub w VS Code." -ForegroundColor DarkGray
     return $codex
 }
