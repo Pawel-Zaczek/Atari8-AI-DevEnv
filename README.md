@@ -16,6 +16,14 @@ Jeśli zapis do C:\Atari8Dev jest blokowany, uruchom PowerShell jako administrat
 
 ### 2. Pobierz gałąź Pascal
 
+Najpierw przejdź do zwykłego katalogu roboczego. **Nie klonuj repozytorium w `C:\Windows\System32`.**
+
+~~~powershell
+New-Item -ItemType Directory -Force C:\Atari8Setup | Out-Null
+Set-Location C:\Atari8Setup
+~~~
+
+
 ~~~powershell
 git clone --branch Pascal --single-branch https://github.com/Pawel-Zaczek/Atari8-AI-DevEnv.git Atari8-AI-Pascal
 cd Atari8-AI-Pascal
@@ -40,7 +48,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-pasc
 - Git, Python i VS Code, jeśli ich brakuje.
 - Node.js LTS, jeśli jest potrzebny.
 - Codex CLI.
-- Rozszerzenia VS Code: openai.chatgpt, GitHub.copilot i GitHub.copilot-chat.
+- Rozszerzenia VS Code: openai.chatgpt i GitHub.copilot-chat; osobne GitHub.copilot (inline completions) jest instalowane opcjonalnie.
 - Mad Pascal.
 - MADS jako backend assemblera.
 - AltirraBridgeServer i AltirraSDL.
@@ -82,7 +90,7 @@ codex doctor
 
 ### 7. Zaloguj GitHub Copilot
 
-Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Instalator instaluje rozszerzenia Copilot automatycznie, ale logowanie pozostaje interaktywne.
+Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Instalator wymaga GitHub Copilot Chat/Agent. Osobne rozszerzenie GitHub.copilot dla inline completions jest opcjonalne; logowanie pozostaje interaktywne.
 
 ### 8. Otwórz starter projektu
 
