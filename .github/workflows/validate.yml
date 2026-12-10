@@ -1,13 +1,83 @@
 name: Validate ASM branch
+
 on: [push, pull_request]
+
 jobs:
   syntax:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - shell: powershell
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parse PowerShell and Python
+        shell: powershell
         run: |
-          $errors=$null
-          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path .\install-atari8-ai-asm.ps1),[ref]$null,[ref]$errors)|Out-Null
-          if($errors.Count){$errors|Format-List;exit 1}
-          py -3 -m py_compile .\template\atari8-ai-asm\tools\build.py .\template\atari8-ai-asm\tests\bridge_harness.py .\template\atari8-ai-asm\tests\test_project_smoke.py .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py
+          $files = @(".\install-atari8-ai-asm.ps1", ".\check-atari8-ai-asm.ps1", ".\tools\install-common.ps1")
+          foreach ($file in $files) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file), [ref]$null, [ref]$errors) | Out-Null
+            if ($errors.Count) {
+              $errors | Format-List
+              exit 1
+            }
+          }
+          python -m py_compile .\template\atari8-ai-asm\tools\build.py .\template\atari8-ai-asm\tests\bridge_harness.py .\template\atari8-ai-asm\tests\test_project_smoke.py .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py
+
+  altirra-bridge-runtime:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test toolchain
+        shell: powershell
+        run: |
+          . .\tools\install-common.ps1
+          $root = Join-Path $env:RUNNER_TEMP "Atari8Dev"
+          $tools = Join-Path $root "tools"
+          $runtime = Join-Path $root "runtime"
+          $downloads = Join-Path $runtime "downloads"
+          $skills = Join-Path $root "skills\atari-800-skills"
+          $venv = Join-Path $runtime "python\atari8-ai"
+          $headers = @{"User-Agent"="Atari8-AI-DevEnv-CI";"Accept"="application/vnd.github+json"}
+
+          New-Item -ItemType Directory -Force -Path $tools,$runtime,$downloads,(Split-Path $skills -Parent) | Out-Null
+          Install-LatestRepoZip "tebe6502/Mad-Assembler" (Join-Path $tools "MADS") $downloads $headers
+          Install-ReleaseAsset "nightly-bridge" "AltirraBridge-.*-windows-x86_64\.zip$" (Join-Path $tools "AltirraBridge") $downloads $headers
+          Sync-SkillsRepo (Get-Command git).Source $skills
+
+          $mads = Find-One (Join-Path $tools "MADS") @("mads.exe")
+          $bridge = Find-One (Join-Path $tools "AltirraBridge") @("AltirraBridgeServer.exe")
+          if (-not $mads -or -not $bridge) { throw "Missing MADS or AltirraBridgeServer" }
+
+          python -m venv $venv
+          $vp = Join-Path $venv "Scripts\python.exe"
+          & $vp -m pip install --upgrade pip
+
+          $sdk = Get-ChildItem (Join-Path $tools "AltirraBridge") -Recurse -Directory | Where-Object { $_.FullName -match '[\\/]sdk[\\/]python$' } | Select-Object -First 1
+          if (-not $sdk) { throw "AltirraBridge sdk/python not found" }
+
+          & $vp -m pip install $sdk.FullName
+          & $vp -m pip install -r (Join-Path $skills "tests\requirements.txt")
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+          "MADS=$mads" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "ALTIRRA_BRIDGE_EXE=$bridge" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "ATARI_SKILLS_ROOT=$skills" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "ATARI_VENV_PYTHON=$vp" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Upstream CPU/API validation
+        shell: powershell
+        run: |
+          & $env:ATARI_VENV_PYTHON (Join-Path $env:ATARI_SKILLS_ROOT "scripts\validate.py")
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: AltirraBridge PAL and NTSC smoke matrix
+        shell: powershell
+        run: |
+          & $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS
+          exit $LASTEXITCODE
