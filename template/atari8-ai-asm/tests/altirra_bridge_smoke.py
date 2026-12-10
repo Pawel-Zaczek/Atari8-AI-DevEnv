@@ -45,15 +45,37 @@ def test_bitmap(a,xex,l):
     require(field_int(a.antic(),'NMIEN')==0x40,'NMI mask not restored')
 
 def test_pmg(a,xex,l):
+    # Match the original Atari800 smoke test: after reaching the main loop,
+    # stop twice at the OS deferred-VBI entry so one complete DMA frame has
+    # elapsed before inspecting ANTIC/GTIA state.
     boot_to(a,xex,l,'frame')
-    a.frame(2); a.regs()
+    vbi=a.peek16(0x224)
+    bp=a.bp_set(vbi)
+    try:
+        a.frame(3); require(as_int(a.regs()['PC'])==vbi,'first VBI not reached')
+        a.frame(3); require(as_int(a.regs()['PC'])==vbi,'second VBI not reached')
+    finally:
+        a.bp_clear(bp)
+
     an=a.antic(); gt=a.gtia()
-    require(field_int(an,'DMACTL')==0x3A,'player DMA off'); require(field_int(an,'PMBASE')==0x40,'wrong PMG base')
-    require(field_int(gt,'HPOSP0')==100,'player position wrong'); require(field_int(gt,'GRACTL')==2,'player output off')
-    a.consol(start=True); hit(a,l,'cleanup_return',30); a.consol()
+    saved_dma=a.peek(l['saved_dma'],1)[0]
+    expected_dma=saved_dma | 0x18
+    require(field_int(an,'DMACTL')==expected_dma,
+            f'player DMA wrong: got ${field_int(an,"DMACTL"):02X}, expected ${expected_dma:02X}')
+    require(field_int(an,'PMBASE')==0x40,'wrong PMG base')
+    require(field_int(gt,'HPOSP0')==100,'player position wrong')
+    require(field_int(gt,'GRACTL')==2,'player output off')
+
+    # Finish the VBI before injecting START, as in the Atari800 test.
+    hit(a,l,'frame',3)
+    a.consol(start=True)
+    hit(a,l,'cleanup_return',30)
+    a.consol()
     require(a.peek(0x22F,1)[0]==a.peek(l['saved_dma'],1)[0],'DMA shadow leaked')
     require(a.peek(0x2C0,1)[0]==a.peek(l['saved_color'],1)[0],'player color leaked')
-    gt=a.gtia(); require(field_int(gt,'GRACTL')==0,'player output left on'); require(field_int(gt,'HPOSP0')==0,'player position left active')
+    gt=a.gtia()
+    require(field_int(gt,'GRACTL')==0,'player output left on')
+    require(field_int(gt,'HPOSP0')==0,'player position left active')
 
 def test_joystick(a,xex,l):
     boot_to(a,xex,l,'check_exit'); screen=a.peek16(0x58); require(a.peek(screen,2)==b'\x26\x11','neutral joystick display wrong')
