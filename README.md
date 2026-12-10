@@ -56,7 +56,7 @@ Bez -XLROM testy działają na firmware dostarczonym przez Altirrę.
 - Git, Python i VS Code, jeśli ich brakuje.
 - Node.js LTS, jeśli jest potrzebny.
 - Codex CLI przez @openai/codex@latest.
-- Rozszerzenia VS Code: openai.chatgpt i GitHub.copilot-chat; osobne GitHub.copilot (inline completions) jest instalowane opcjonalnie.
+- Rozszerzenie VS Code openai.chatgpt jest instalowane dla Codex. GitHub Copilot Chat/Agent jest wbudowany w VS Code 1.116+ i nie jest instalowany z Marketplace.
 - Aktualny MADS.
 - AltirraBridgeServer i AltirraSDL.
 - Repozytorium ilmenit/atari-800-skills.
@@ -103,7 +103,7 @@ codex doctor
 
 ### 7. Zaloguj GitHub Copilot
 
-Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. Instalator wymaga GitHub Copilot Chat/Agent. Osobne rozszerzenie GitHub.copilot dla inline completions jest opcjonalne; logowanie pozostaje interaktywne.
+Otwórz VS Code, wybierz ikonę Accounts i zaloguj się do GitHub. GitHub Copilot Chat/Agent jest wbudowany w VS Code 1.116+. Instalator jedynie sprawdza wersję VS Code; logowanie do GitHub pozostaje interaktywne.
 
 ### 8. Otwórz starter projektu
 
