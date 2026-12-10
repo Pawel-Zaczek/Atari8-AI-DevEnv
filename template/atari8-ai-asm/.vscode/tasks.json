@@ -1,0 +1,1 @@
+{"version":"2.0.0","tasks":[{"label":"ASM: Build","type":"process","command":"py","args":["-3","tools/build.py"],"group":{"kind":"build","isDefault":true},"problemMatcher":[]}]}
