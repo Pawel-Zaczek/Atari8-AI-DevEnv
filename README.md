@@ -1,7 +1,5 @@
 # Atari8-AI-DevEnv
-
-Nowe, niezalezne srodowisko programistyczne Atari 8-bit nastawione na prace z agentami AI.
-Nie modyfikuje projektu `PaulusZaqu/Atari8-DevEnv`.
+Środowisko programistyczne Atari 8-bit nastawione na prace z agentami AI.
 
 Projekt integruje dwa upstreamy:
 
