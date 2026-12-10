@@ -17,8 +17,11 @@ C "AGENTS.md" (Test-Path (Join-Path $p "AGENTS.md")) "project instructions"
 C "Copilot instructions" (Test-Path (Join-Path $p ".github\copilot-instructions.md")) ".github/copilot-instructions.md"
 if($code){
   C "VS Code Codex extension" (Test-VSCodeExtension $code.Source "openai.chatgpt") "openai.chatgpt"
-  C "GitHub Copilot extension" (Test-VSCodeExtension $code.Source "GitHub.copilot") "GitHub.copilot"
-  C "GitHub Copilot Chat" (Test-VSCodeExtension $code.Source "GitHub.copilot-chat") "GitHub.copilot-chat"
+  $copilotBase=Test-VSCodeExtension $code.Source "GitHub.copilot"
+  $copilotChat=Test-VSCodeExtension $code.Source "GitHub.copilot-chat"
+  C "GitHub Copilot Chat/Agent" $copilotChat "GitHub.copilot-chat"
+  $baseStatus=if($copilotBase){"installed"}else{"optional/not installed"}
+  Write-Host ("{0,-32} {1,-5} {2}"-f "GitHub Copilot inline","INFO",$baseStatus)
 }else{
   C "VS Code" $false "brak"
 }

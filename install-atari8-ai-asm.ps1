@@ -33,7 +33,7 @@ if($XLROM){$args+=@("-XLROM",$XLROM)}
 if($LASTEXITCODE -ne 0){exit 1}
 Write-Host "INSTALACJA ASM AI: PASS" -ForegroundColor Green
 Write-Host "Upstream atari-800-skills regression jest osobno walidowany w CI na przypietym przez upstream MADS." -ForegroundColor DarkGray
-Invoke-CodexDoctorNonFatal $codex | Out-Null
-Write-Host "Jesli Codex nie jest zalogowany, uruchom w nowym terminalu: codex" -ForegroundColor Yellow
+
+Write-Host "Po instalacji uruchom recznie: codex  (logowanie) oraz opcjonalnie: codex doctor" -ForegroundColor Yellow
 Write-Host "Jesli Copilot nie jest zalogowany, uzyj ikony Accounts w VS Code i zaloguj sie do GitHub." -ForegroundColor Yellow
 if($OpenVSCode){& $code $Project}
