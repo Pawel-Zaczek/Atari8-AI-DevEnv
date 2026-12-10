@@ -17,7 +17,7 @@ function Ensure-WingetTool([string]$Friendly,[string[]]$Commands,[string[]]$Pack
     $winget=Command-Path @("winget.exe","winget")
     if (-not $winget) { throw "Brak $Friendly i winget."}
     foreach($pkg in $Packages){
-        & $winget install --id $pkg -e --accept-package-agreements --accept-source-agreements --silent
+        & $winget install --id $pkg -e --accept-package-agreements --accept-source-agreements --silent --disable-interactivity
         Refresh-Path
         $found=Command-Path $Commands
         if($found){return $found}
@@ -103,29 +103,60 @@ function Install-BridgePython([string]$Py,[string]$BridgeRoot,[string]$Venv,[str
 }
 
 
+function Update-VSCodeNonInteractive {
+    $winget=Command-Path @("winget.exe","winget")
+    if (-not $winget) { return }
+    Write-Host "Sprawdzanie aktualizacji VS Code..." -ForegroundColor Cyan
+    & $winget upgrade --id Microsoft.VisualStudioCode -e --accept-package-agreements --accept-source-agreements --silent --disable-interactivity | Out-Host
+    Refresh-Path
+}
+function Install-VSCodeExtension([string]$Code,[string]$ExtensionId,[bool]$Required=$true) {
+    $installed=@(& $Code --list-extensions)
+    if($installed | Where-Object { $_.Trim().ToLowerInvariant() -eq $ExtensionId.ToLowerInvariant() }) { return $true }
+    Write-Host "Installing VS Code extension: $ExtensionId"
+    & $Code --install-extension $ExtensionId --force | Out-Host
+    $exitCode=$LASTEXITCODE
+    $installed=@(& $Code --list-extensions)
+    $present=[bool]($installed | Where-Object { $_.Trim().ToLowerInvariant() -eq $ExtensionId.ToLowerInvariant() })
+    if($present) { return $true }
+    if($Required) { throw ("Nie udalo sie zainstalowac wymaganego rozszerzenia VS Code: {0} (exit {1})" -f $ExtensionId,$exitCode) }
+    Write-Warning ("Nie udalo sie zainstalowac opcjonalnego rozszerzenia VS Code: {0}. Agent Mode pozostaje dostepny przez GitHub Copilot Chat." -f $ExtensionId)
+    return $false
+}
 function Install-AIDeveloperTools([string]$Code) {
     Write-Host "Instalacja/aktualizacja narzedzi AI..." -ForegroundColor Cyan
-    $node = Command-Path @("node.exe","node")
-    $npm = Command-Path @("npm.cmd","npm.exe","npm")
-    if (-not $node -or -not $npm) {
-        $node = Ensure-WingetTool "Node.js LTS" @("node.exe","node") @("OpenJS.NodeJS.LTS")
+    $env:GIT_TERMINAL_PROMPT="0"
+    $env:NPM_CONFIG_FUND="false"
+    $env:NPM_CONFIG_AUDIT="false"
+    $env:NPM_CONFIG_UPDATE_NOTIFIER="false"
+
+    Update-VSCodeNonInteractive
+    $Code=Command-Path @("code.cmd","code.exe","code")
+    if(-not $Code){throw "Nie znaleziono CLI VS Code po aktualizacji."}
+    & $Code --version | Select-Object -First 1 | Out-Host
+
+    $node=Command-Path @("node.exe","node")
+    $npm=Command-Path @("npm.cmd","npm.exe","npm")
+    if(-not $node -or -not $npm){
+        $node=Ensure-WingetTool "Node.js LTS" @("node.exe","node") @("OpenJS.NodeJS.LTS")
         Refresh-Path
-        $npm = Command-Path @("npm.cmd","npm.exe","npm")
+        $npm=Command-Path @("npm.cmd","npm.exe","npm")
     }
-    if (-not $npm) { throw "Nie znaleziono npm po instalacji Node.js." }
-    & $npm install -g "@openai/codex@latest" | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "Instalacja Codex CLI nie powiodla sie." }
+    if(-not $npm){throw "Nie znaleziono npm po instalacji Node.js."}
+    & $npm install -g "@openai/codex@latest" --no-audit --no-fund | Out-Host
+    if($LASTEXITCODE -ne 0){throw "Instalacja Codex CLI nie powiodla sie."}
     Refresh-Path
-    $codex = Command-Path @("codex.cmd","codex.exe","codex")
-    if (-not $codex) { throw "Codex CLI zainstalowany, ale polecenie codex nie jest widoczne w PATH." }
+    $codex=Command-Path @("codex.cmd","codex.exe","codex")
+    if(-not $codex){throw "Codex CLI zainstalowany, ale polecenie codex nie jest widoczne w PATH."}
     & $codex --version | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "codex --version nie powiodlo sie." }
-    foreach ($extension in @("openai.chatgpt","GitHub.copilot","GitHub.copilot-chat")) {
-        & $Code --install-extension $extension --force | Out-Host
-        if ($LASTEXITCODE -ne 0) { throw "Nie udalo sie zainstalowac rozszerzenia VS Code: $extension" }
-    }
+    if($LASTEXITCODE -ne 0){throw "codex --version nie powiodlo sie."}
+
+    Install-VSCodeExtension $Code "openai.chatgpt" $true | Out-Null
+    Install-VSCodeExtension $Code "GitHub.copilot-chat" $true | Out-Null
+    Install-VSCodeExtension $Code "GitHub.copilot" $false | Out-Null
     return $codex
 }
+
 function Test-VSCodeExtension([string]$Code,[string]$ExtensionId) {
     $items = @(& $Code --list-extensions)
     return [bool]($items | Where-Object { $_.Trim().ToLowerInvariant() -eq $ExtensionId.ToLowerInvariant() })
