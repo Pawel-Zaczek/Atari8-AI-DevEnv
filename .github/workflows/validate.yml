@@ -1,0 +1,13 @@
+name: Validate ASM branch
+on: [push, pull_request]
+jobs:
+  syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: |
+          $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path .\install-atari8-ai-asm.ps1),[ref]$null,[ref]$errors)|Out-Null
+          if($errors.Count){$errors|Format-List;exit 1}
+          py -3 -m py_compile .\template\atari8-ai-asm\tools\build.py .\template\atari8-ai-asm\tests\bridge_harness.py .\template\atari8-ai-asm\tests\test_project_smoke.py .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py
