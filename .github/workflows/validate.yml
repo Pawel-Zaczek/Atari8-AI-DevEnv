@@ -1,0 +1,12 @@
+name: Validate BASIC branch
+on: [push, pull_request]
+jobs:
+  syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: |
+          $e=$null;[System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path .\install-atari8-ai-basic.ps1),[ref]$null,[ref]$e)|Out-Null;if($e.Count){$e|Format-List;exit 1}
+          py -3 -m py_compile .\template\atari8-ai-basic\tools\validate_basic.py .\template\atari8-ai-basic\tools\run_basic_bridge.py .\template\atari8-ai-basic\tests\bridge_harness.py .\template\atari8-ai-basic\tests\test_basic_bridge.py
+          py -3 .\template\atari8-ai-basic\tools\validate_basic.py .\template\atari8-ai-basic\src\main.bas
