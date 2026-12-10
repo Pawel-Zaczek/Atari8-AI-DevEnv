@@ -75,7 +75,10 @@ def test_pmg(a,xex,l):
     require(a.peek(0x2C0,1)[0]==a.peek(l['saved_color'],1)[0],'player color leaked')
     gt=a.gtia()
     require(field_int(gt,'GRACTL')==0,'player output left on')
-    require(field_int(gt,'HPOSP0')==0,'player position left active')
+    # HPOS writes are applied by GTIA through its raster register-change queue
+    # (xpos+5). Advance one scanline before observing the active sprite position.
+    a.scanlines(1)
+    require(field_int(a.gtia(),'HPOSP0')==0,'player position left active')
 
 def test_pmg_probe(a,xex,l,probe):
     boot_to(a,xex,l,'frame')
@@ -131,7 +134,8 @@ def test_pmg_probe(a,xex,l,probe):
             require(field_int(gt,'GRACTL')==0,'player output left on')
             if probe=='cleanup-gractl': return
         if probe in ('cleanup','cleanup-hpos'):
-            require(field_int(gt,'HPOSP0')==0,'player position left active')
+            a.scanlines(1)
+            require(field_int(a.gtia(),'HPOSP0')==0,'player position left active')
             return
     raise AssertionError(probe)
 
