@@ -87,22 +87,37 @@ def test_os_off(a,xex,l):
     require(a.peek16(0x224)==a.peek16(l['saved_vbi']),'OS-off VBI leaked'); require(field_int(a.antic(),'NMIEN')==0x40,'NMI mask not restored')
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--bridge-exe',type=Path,required=True); ap.add_argument('--skills-root',type=Path,required=True); ap.add_argument('--mads',type=Path,required=True); ap.add_argument('--rom',type=Path)
+    cases=['bitmap-dli-vbi','pmg','pokey-tone','joystick','disk-read','disk-read-image','text-io','os-off-vbi']
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--bridge-exe',type=Path,required=True)
+    ap.add_argument('--skills-root',type=Path,required=True)
+    ap.add_argument('--mads',type=Path,required=True)
+    ap.add_argument('--rom',type=Path)
+    ap.add_argument('--standard',choices=['pal','ntsc','both'],default='both')
+    ap.add_argument('--case',dest='case_name',choices=cases+['all'],default='all')
     o=ap.parse_args(); examples=o.skills_root/'examples'
-    names=['bitmap-dli-vbi','pmg','pokey-tone','joystick','disk-read','text-io','os-off-vbi']
+    source_for={'bitmap-dli-vbi':'bitmap-dli-vbi','pmg':'pmg','pokey-tone':'pokey-tone','joystick':'joystick','disk-read':'disk-read','disk-read-image':'disk-read','text-io':'text-io','os-off-vbi':'os-off-vbi'}
+    standards=('pal','ntsc') if o.standard=='both' else (o.standard,)
+    selected=cases if o.case_name=='all' else [o.case_name]
+    source_names=sorted({source_for[name] for name in selected})
     with tempfile.TemporaryDirectory(prefix='altirra-bridge-skills-smoke-') as td:
-        build=Path(td); programs={n:assemble(o.mads,examples/f'{n}.asm',build) for n in names}
-        for standard in ('pal','ntsc'):
+        build=Path(td); programs={n:assemble(o.mads,examples/f'{n}.asm',build) for n in source_names}
+        count=0
+        for standard in standards:
             with BridgeServer(o.bridge_exe) as a:
-                def reset(): configure_stock(a,standard,o.rom); a.config('siopatch','off')
-                reset(); test_bitmap(a,*programs['bitmap-dli-vbi']); print('PASS',standard.upper(),'bitmap-dli-vbi',flush=True)
-                reset(); test_pmg(a,*programs['pmg']); print('PASS',standard.upper(),'pmg',flush=True)
-                reset(); test_pokey(a,*programs['pokey-tone'],standard); print('PASS',standard.upper(),'pokey-tone',flush=True)
-                reset(); test_joystick(a,*programs['joystick']); print('PASS',standard.upper(),'joystick',flush=True)
-                reset(); test_disk_no_drive(a,*programs['disk-read']); print('PASS',standard.upper(),'disk-read',flush=True)
-                reset(); test_disk_image(a,*programs['disk-read'],build); print('PASS',standard.upper(),'disk-read-image',flush=True)
-                reset(); test_text_io(a,*programs['text-io']); print('PASS',standard.upper(),'text-io',flush=True)
-                reset(); test_os_off(a,*programs['os-off-vbi']); print('PASS',standard.upper(),'os-off-vbi',flush=True)
-    print('PASS: 16 AltirraBridge full-machine cases')
+                for case_name in selected:
+                    configure_stock(a,standard,o.rom); a.config('siopatch','off')
+                    if case_name=='bitmap-dli-vbi': test_bitmap(a,*programs['bitmap-dli-vbi'])
+                    elif case_name=='pmg': test_pmg(a,*programs['pmg'])
+                    elif case_name=='pokey-tone': test_pokey(a,*programs['pokey-tone'],standard)
+                    elif case_name=='joystick': test_joystick(a,*programs['joystick'])
+                    elif case_name=='disk-read': test_disk_no_drive(a,*programs['disk-read'])
+                    elif case_name=='disk-read-image': test_disk_image(a,*programs['disk-read'],build)
+                    elif case_name=='text-io': test_text_io(a,*programs['text-io'])
+                    elif case_name=='os-off-vbi': test_os_off(a,*programs['os-off-vbi'])
+                    else: raise AssertionError(case_name)
+                    count+=1
+                    print('PASS',standard.upper(),case_name,flush=True)
+    print(f'PASS: {count} AltirraBridge full-machine case(s)')
 
 if __name__=='__main__': main()

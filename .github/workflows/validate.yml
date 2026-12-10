@@ -51,6 +51,12 @@ jobs:
   altirra-bridge-runtime:
     runs-on: windows-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [pal, ntsc]
+    env:
+      TEST_STANDARD: ${{ matrix.standard }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -93,8 +99,27 @@ jobs:
           "ATARI_SKILLS_ROOT=$skills" | Out-File -FilePath $env:GITHUB_ENV -Append
           "ATARI_VENV_PYTHON=$vp" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: AltirraBridge PAL and NTSC smoke matrix
+      - name: Smoke bitmap DLI VBI
         shell: powershell
-        run: |
-          & $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS
-          exit $LASTEXITCODE
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case bitmap-dli-vbi'
+      - name: Smoke PMG
+        shell: powershell
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pmg'
+      - name: Smoke POKEY tone
+        shell: powershell
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case pokey-tone'
+      - name: Smoke joystick
+        shell: powershell
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case joystick'
+      - name: Smoke disk no drive
+        shell: powershell
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case disk-read'
+      - name: Smoke disk image
+        shell: powershell
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case disk-read-image'
+      - name: Smoke CIO keyboard
+        shell: powershell
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case text-io'
+      - name: Smoke OS-off VBI
+        shell: powershell
+        run: '& $env:ATARI_VENV_PYTHON .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py --bridge-exe $env:ALTIRRA_BRIDGE_EXE --skills-root $env:ATARI_SKILLS_ROOT --mads $env:MADS --standard $env:TEST_STANDARD --case os-off-vbi'
