@@ -115,17 +115,17 @@ function Install-AIDeveloperTools([string]$Code) {
     }
     if (-not $npm) { throw "Nie znaleziono npm po instalacji Node.js." }
 
-    & $npm install -g "@openai/codex@latest"
+    & $npm install -g "@openai/codex@latest" | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "Instalacja Codex CLI nie powiodla sie." }
     Refresh-Path
 
     $codex = Command-Path @("codex.cmd","codex.exe","codex")
     if (-not $codex) { throw "Codex CLI zainstalowany, ale polecenie codex nie jest widoczne w PATH." }
-    & $codex --version
+    & $codex --version | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "codex --version nie powiodlo sie." }
 
     foreach ($extension in @("openai.chatgpt","GitHub.copilot","GitHub.copilot-chat")) {
-        & $Code --install-extension $extension --force
+        & $Code --install-extension $extension --force | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "Nie udalo sie zainstalowac rozszerzenia VS Code: $extension" }
     }
 
@@ -140,7 +140,7 @@ function Test-VSCodeExtension([string]$Code,[string]$ExtensionId) {
 function Invoke-CodexDoctorNonFatal([string]$Codex) {
     Write-Host ""
     Write-Host "Codex Doctor (diagnostyka; logowanie moze wymagac interakcji):" -ForegroundColor Cyan
-    & $Codex doctor
+    & $Codex doctor | Out-Host
     $code = $LASTEXITCODE
     if ($code -ne 0) {
         Write-Warning "codex doctor zakonczyl sie kodem $code. Instalacja CLI jest poprawna, ale moze byc wymagane logowanie lub konfiguracja sieci."

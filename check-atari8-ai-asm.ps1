@@ -1,4 +1,5 @@
 [CmdletBinding()]param([string]$Root="C:\Atari8Dev",[string]$XLROM="")
+. "$PSScriptRoot\tools\install-common.ps1"
 $ErrorActionPreference="Stop";$ok=$true
 function C([string]$n,[bool]$v,[string]$d){$s=if($v){"PASS"}else{"FAIL"};Write-Host ("{0,-32} {1,-5} {2}"-f $n,$s,$d);if (-not $v){$script:ok=$false}}
 $p=Join-Path $Root "projects\atari8-ai-asm";$skills=Join-Path $Root "skills\atari-800-skills";$vp=Join-Path $Root "runtime\python\atari8-ai\Scripts\python.exe"
