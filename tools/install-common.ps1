@@ -205,7 +205,7 @@ function Install-BridgePython([string]$Py,[string]$BridgeRoot,[string]$Venv,[str
 
     $vp = Join-Path $Venv "Scripts\python.exe"
 
-    & $vp -m pip install --upgrade pip
+    & $vp -m pip install --upgrade pip | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed" }
 
     $sdk = Get-ChildItem -LiteralPath $BridgeRoot -Recurse -Directory -ErrorAction Stop |
@@ -216,12 +216,12 @@ function Install-BridgePython([string]$Py,[string]$BridgeRoot,[string]$Venv,[str
         throw "Nie znaleziono AltirraBridge sdk/python."
     }
 
-    & $vp -m pip install $sdk.FullName
+    & $vp -m pip install $sdk.FullName | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "pip install altirra_bridge failed" }
 
     $req = Join-Path $SkillsRoot "tests\requirements.txt"
     if (Test-Path $req) {
-        & $vp -m pip install -r $req
+        & $vp -m pip install -r $req | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "pip install skills requirements failed" }
     }
 
