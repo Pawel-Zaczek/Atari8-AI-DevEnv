@@ -22,7 +22,8 @@ jobs:
               exit 1
             }
           }
-          python -m py_compile .\template\atari8-ai-asm\tools\build.py .\template\atari8-ai-asm\tests\bridge_harness.py .\template\atari8-ai-asm\tests\test_project_smoke.py .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py
+          python -m py_compile .\template\atari8-ai-asm\tools\build.py .\template\atari8-ai-asm\tools\run_gui.py .\template\atari8-ai-asm\tests\bridge_harness.py .\template\atari8-ai-asm\tests\test_project_smoke.py .\template\atari8-ai-asm\tests\altirra_bridge_smoke.py
+          python -c "import json; json.load(open(r'template/atari8-ai-asm/.vscode/tasks.json', encoding='utf-8'))"
 
   skills-regression:
     runs-on: ubuntu-24.04

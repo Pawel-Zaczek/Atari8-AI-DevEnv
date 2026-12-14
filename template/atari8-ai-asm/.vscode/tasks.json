@@ -8,6 +8,26 @@
       "args": ["tools/build.py"],
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": []
+    },
+    {
+      "label": "ASM: Run",
+      "type": "process",
+      "command": "${workspaceFolder}\\..\\..\\runtime\\python\\atari8-ai\\Scripts\\python.exe",
+      "args": ["tools/run_gui.py", "build/main.xex"],
+      "dependsOn": "ASM: Build",
+      "problemMatcher": []
+    },
+    {
+      "label": "ASM: Smoke",
+      "type": "process",
+      "command": "${workspaceFolder}\\..\\..\\runtime\\python\\atari8-ai\\Scripts\\python.exe",
+      "args": [
+        "tests/test_project_smoke.py",
+        "--bridge-exe", "${workspaceFolder}\\..\\..\\tools\\AltirraBridge\\AltirraBridgeServer.exe",
+        "--xex", "build/main.xex"
+      ],
+      "dependsOn": "ASM: Build",
+      "problemMatcher": []
     }
   ]
 }

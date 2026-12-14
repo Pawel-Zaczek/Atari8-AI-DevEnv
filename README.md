@@ -115,8 +115,10 @@ code .
 ### 9. Zbuduj program ręcznie
 
 ~~~powershell
-py -3 tools\build.py
+..\..\runtime\python\atari8-ai\Scripts\python.exe tools\build.py
 ~~~
+
+W VS Code użyj `Ctrl+Shift+B` (zadanie `ASM: Build`). `Terminal > Run Task` udostępnia też `ASM: Run` (buduje i otwiera XEX w AltirraSDL) oraz `ASM: Smoke` (buduje i sprawdza marker RAM przez Bridge).
 
 Wynik:
 
@@ -128,11 +130,7 @@ build\main.lst
 
 ### 10. Uruchom testy
 
-Najprościej ponownie użyć checkera:
-
-~~~powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\check-atari8-ai-asm.ps1
-~~~
+W VS Code wybierz `Terminal > Run Task > ASM: Smoke`. Checker całej instalacji uruchom z katalogu pobranego repozytorium poleceniem `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\check-atari8-ai-asm.ps1`.
 
 Pełny port upstreamowego emulator_smoke.py znajduje się w tests\altirra_bridge_smoke.py i obejmuje PAL oraz NTSC.
 
