@@ -72,7 +72,7 @@ Instalator kopiuje ROM do:
 C:\Atari8Dev\roms\ATARIBAS.ROM
 ~~~
 
-i konfiguruje Bridge przez klucz basicrom. Nie trzeba ręcznie otwierać Firmware Managera.
+i konfiguruje Bridge przez klucz basicrom. Test Bridge nie wymaga ręcznego otwierania Firmware Managera. Zadanie uruchamiające GUI wymaga jednorazowego wskazania ROM-u w AltirraSDL.
 
 ### 5. Co instaluje skrypt
 
@@ -139,16 +139,18 @@ src\main.bas
 Walidacja:
 
 ~~~powershell
-py -3 tools\validate_basic.py src\main.bas
+..\..\runtime\python\atari8-ai\Scripts\python.exe tools\validate_basic.py src\main.bas
 ~~~
 
 Uruchomienie przez AltirraBridge:
 
 ~~~powershell
-py -3 tools\run_basic_bridge.py
+..\..\runtime\python\atari8-ai\Scripts\python.exe tools\run_basic_bridge.py
 ~~~
 
 Program jest wpisywany przez emulowaną klawiaturę do oryginalnego interpretera, a test sprawdza wynik działania przez RAM.
+
+W VS Code `Ctrl+Shift+B` uruchamia `BASIC: Validate`. W `Terminal > Run Task` dostępne są `BASIC: Test Bridge` oraz `BASIC: Run in Altirra`. Zadanie GUI używa opcji AltirraSDL `--runbas`; w oknie emulatora trzeba wcześniej wybrać własny ROM Atari BASIC jako firmware BASIC. Zadanie Bridge ustawia ROM automatycznie przez `basicrom`.
 
 ## Integracja AI
 

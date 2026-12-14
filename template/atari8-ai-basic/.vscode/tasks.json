@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "BASIC: Validate",
+      "type": "process",
+      "command": "${workspaceFolder}\\..\\..\\runtime\\python\\atari8-ai\\Scripts\\python.exe",
+      "args": ["tools/validate_basic.py", "src/main.bas"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "BASIC: Run in Altirra",
+      "type": "process",
+      "command": "${workspaceFolder}\\..\\..\\runtime\\python\\atari8-ai\\Scripts\\python.exe",
+      "args": ["tools/run_basic_gui.py"],
+      "dependsOn": "BASIC: Validate",
+      "problemMatcher": []
+    },
+    {
+      "label": "BASIC: Test Bridge",
+      "type": "process",
+      "command": "${workspaceFolder}\\..\\..\\runtime\\python\\atari8-ai\\Scripts\\python.exe",
+      "args": ["tools/run_basic_bridge.py"],
+      "dependsOn": "BASIC: Validate",
+      "problemMatcher": []
+    }
+  ]
+}
