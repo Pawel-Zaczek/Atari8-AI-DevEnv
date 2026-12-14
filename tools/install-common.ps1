@@ -7,7 +7,42 @@ $env:PIP_DISABLE_PIP_VERSION_CHECK = "1"
 function Refresh-Path {
     $machine = [Environment]::GetEnvironmentVariable("Path","Machine")
     $user = [Environment]::GetEnvironmentVariable("Path","User")
-    $env:Path = "$machine;$user"
+    $current = $env:Path
+    $env:Path = (@($current,$machine,$user) | Where-Object { $_ }) -join ';'
+}
+
+function Ensure-Python {
+    foreach ($name in @("py.exe","py","python.exe","python")) {
+        $candidate = Command-Path @($name)
+        if (-not $candidate) { continue }
+        try {
+            if ($name -match '^py(\.exe)?$') {
+                & $candidate -3 -c "import venv" 2>&1 | Out-Null
+            }
+            else {
+                & $candidate -c "import venv" 2>&1 | Out-Null
+            }
+            if ($LASTEXITCODE -eq 0) { return $candidate }
+        }
+        catch { }
+    }
+    $winget = Command-Path @("winget.exe","winget")
+    if (-not $winget) { throw "Brak dzialajacego Python 3 i winget." }
+    foreach ($pkg in @("Python.Python.3.13","Python.Python.3.12")) {
+        & $winget install --id $pkg -e --accept-package-agreements --accept-source-agreements --silent --disable-interactivity | Out-Host
+        Refresh-Path
+        foreach ($name in @("py.exe","py","python.exe","python")) {
+            $candidate = Command-Path @($name)
+            if (-not $candidate) { continue }
+            try {
+                if ($name -match '^py(\.exe)?$') { & $candidate -3 -c "import venv" 2>&1 | Out-Null }
+                else { & $candidate -c "import venv" 2>&1 | Out-Null }
+                if ($LASTEXITCODE -eq 0) { return $candidate }
+            }
+            catch { }
+        }
+    }
+    throw "Nie udalo sie zainstalowac dzialajacego Python 3."
 }
 
 function Command-Path([string[]]$Names) {
@@ -129,7 +164,14 @@ function New-SkillJunction([string]$Link,[string]$Target) {
     New-Item -ItemType Junction -Path $Link -Target $Target | Out-Null
 }
 
-function Install-AISkills([string]$Project,[string]$SkillsRoot,[string]$VenvPython,[bool]$IncludeMads) {
+function Install-AISkills([string]$Project,[string]$SkillsRoot,[string]$VenvPython,[bool]$IncludeMads,[string]$BridgeRoot) {
+    $bridgeSkill = Join-Path $BridgeRoot "skills\altirra-bridge"
+    if (-not (Test-Path -LiteralPath (Join-Path $bridgeSkill "SKILL.md"))) {
+        throw "Nie znaleziono skillu AltirraBridge w $bridgeSkill."
+    }
+    $previousSkill = $env:ALTIRRA_BRIDGE_SKILLS
+    $env:ALTIRRA_BRIDGE_SKILLS = $bridgeSkill
+    try {
     foreach ($baseName in @(".agents\skills",".claude\skills")) {
         $base = Join-Path $Project $baseName
         New-Item -ItemType Directory -Force -Path $base | Out-Null
@@ -144,11 +186,20 @@ function Install-AISkills([string]$Project,[string]$SkillsRoot,[string]$VenvPyth
             throw "Instalacja skillu altirra-bridge nie powiodla sie."
         }
     }
+    }
+    finally {
+        $env:ALTIRRA_BRIDGE_SKILLS = $previousSkill
+    }
 }
 
 function Install-BridgePython([string]$Py,[string]$BridgeRoot,[string]$Venv,[string]$SkillsRoot) {
     if (-not (Test-Path (Join-Path $Venv "Scripts\python.exe"))) {
-        & $Py -3 -m venv $Venv
+        if ([IO.Path]::GetFileName($Py) -match '^py(\.exe)?$') {
+            & $Py -3 -m venv $Venv
+        }
+        else {
+            & $Py -m venv $Venv
+        }
         if ($LASTEXITCODE -ne 0) { throw "venv failed" }
     }
 
@@ -190,9 +241,14 @@ function Update-VSCodeNonInteractive {
 
 function Get-VSCodeVersion([string]$Code) {
     $line = ((& $Code --version | Select-Object -First 1).ToString()).Trim()
-    try { return [version]$line }
-    catch { throw "Nie udalo sie odczytac wersji VS Code: $line" }
+    try {
+        return [version]$line
+    }
+    catch {
+        throw "Nie udalo sie odczytac wersji VS Code: $line"
+    }
 }
+
 function Test-VSCodeExtension([string]$Code,[string]$ExtensionId) {
     $items = @(& $Code --list-extensions)
     return [bool]($items | Where-Object {
@@ -224,40 +280,59 @@ function Install-VSCodeExtension([string]$Code,[string]$ExtensionId,[bool]$Requi
 
 function Install-AIDeveloperTools([string]$Code) {
     Write-Host "Instalacja/aktualizacja narzedzi AI..." -ForegroundColor Cyan
+
     $env:NPM_CONFIG_FUND = "false"
     $env:NPM_CONFIG_AUDIT = "false"
     $env:NPM_CONFIG_UPDATE_NOTIFIER = "false"
 
     Update-VSCodeNonInteractive
+
     $Code = Command-Path @("code.cmd","code.exe","code")
-    if (-not $Code) { throw "Nie znaleziono CLI VS Code po aktualizacji." }
+    if (-not $Code) {
+        throw "Nie znaleziono CLI VS Code po aktualizacji."
+    }
 
     $vsCodeVersion = Get-VSCodeVersion $Code
     Write-Host ("VS Code: {0}" -f $vsCodeVersion) -ForegroundColor DarkGray
+
     if ($vsCodeVersion -lt [version]"1.116.0") {
         throw ("VS Code {0} jest zbyt stary. Wymagana jest wersja 1.116 lub nowsza, w ktorej Copilot Chat/Agent jest wbudowany." -f $vsCodeVersion)
     }
+
     Write-Host "GitHub Copilot Chat/Agent: wbudowany w VS Code >= 1.116" -ForegroundColor DarkGray
 
     $node = Command-Path @("node.exe","node")
     $npm = Command-Path @("npm.cmd","npm.exe","npm")
+
     if (-not $node -or -not $npm) {
         $node = Ensure-WingetTool "Node.js LTS" @("node.exe","node") @("OpenJS.NodeJS.LTS")
         Refresh-Path
         $npm = Command-Path @("npm.cmd","npm.exe","npm")
     }
-    if (-not $npm) { throw "Nie znaleziono npm po instalacji Node.js." }
+
+    if (-not $npm) {
+        throw "Nie znaleziono npm po instalacji Node.js."
+    }
 
     & $npm install -g "@openai/codex@latest" --no-audit --no-fund | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "Instalacja Codex CLI nie powiodla sie." }
+    if ($LASTEXITCODE -ne 0) {
+        throw "Instalacja Codex CLI nie powiodla sie."
+    }
+
     Refresh-Path
 
     $codex = Command-Path @("codex.cmd","codex.exe","codex")
-    if (-not $codex) { throw "Codex CLI zainstalowany, ale polecenie codex nie jest widoczne w PATH." }
+    if (-not $codex) {
+        throw "Codex CLI zainstalowany, ale polecenie codex nie jest widoczne w PATH."
+    }
+
     & $codex --version | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "codex --version nie powiodlo sie." }
+    if ($LASTEXITCODE -ne 0) {
+        throw "codex --version nie powiodlo sie."
+    }
 
     Install-VSCodeExtension $Code "openai.chatgpt" $true | Out-Null
+
     Write-Host "Copilot nie wymaga instalacji rozszerzenia. Po instalacji zaloguj GitHub w VS Code." -ForegroundColor DarkGray
     return $codex
 }
