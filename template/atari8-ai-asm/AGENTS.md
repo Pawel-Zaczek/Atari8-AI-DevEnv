@@ -2,7 +2,7 @@
 
 Target: Atari 800XL / XL-XE, NMOS 6502. Default video: PAL. Assembler: MADS.
 
-Build: `py -3 tools\build.py`
+Build: `..\..\runtime\python\atari8-ai\Scripts\python.exe tools\build.py`
 Full machine test: venv Python + `tests\altirra_bridge_smoke.py`.
 
 Available project skills:

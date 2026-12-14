@@ -1,1 +1,13 @@
-{"version":"2.0.0","tasks":[{"label":"ASM: Build","type":"process","command":"py","args":["-3","tools/build.py"],"group":{"kind":"build","isDefault":true},"problemMatcher":[]}]}
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ASM: Build",
+      "type": "process",
+      "command": "${workspaceFolder}\\..\\..\\runtime\\python\\atari8-ai\\Scripts\\python.exe",
+      "args": ["tools/build.py"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}
