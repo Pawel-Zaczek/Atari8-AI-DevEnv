@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Pascal: Build",
+      "type": "process",
+      "command": "${workspaceFolder}\\..\\..\\runtime\\python\\atari8-ai\\Scripts\\python.exe",
+      "args": ["tools/build_pascal.py"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pascal: Run",
+      "type": "process",
+      "command": "${workspaceFolder}\\..\\..\\runtime\\python\\atari8-ai\\Scripts\\python.exe",
+      "args": ["tools/run_gui.py", "build/main.xex"],
+      "dependsOn": "Pascal: Build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Pascal: Smoke",
+      "type": "process",
+      "command": "${workspaceFolder}\\..\\..\\runtime\\python\\atari8-ai\\Scripts\\python.exe",
+      "args": [
+        "tests/test_pascal_bridge.py",
+        "--bridge-exe", "${workspaceFolder}\\..\\..\\tools\\AltirraBridge\\AltirraBridgeServer.exe",
+        "--xex", "build/main.xex"
+      ],
+      "dependsOn": "Pascal: Build",
+      "problemMatcher": []
+    }
+  ]
+}

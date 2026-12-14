@@ -102,8 +102,10 @@ code .
 ### 9. Zbuduj program ręcznie
 
 ~~~powershell
-py -3 tools\build_pascal.py
+..\..\runtime\python\atari8-ai\Scripts\python.exe tools\build_pascal.py
 ~~~
+
+W VS Code użyj `Ctrl+Shift+B` (zadanie `Pascal: Build`). `Terminal > Run Task` udostępnia też `Pascal: Run` (buduje i otwiera XEX w AltirraSDL) oraz `Pascal: Smoke` (buduje i sprawdza marker RAM przez Bridge).
 
 Pipeline:
 
@@ -117,9 +119,7 @@ main.pas
 
 ### 10. Uruchom weryfikację AltirraBridge
 
-~~~powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\check-atari8-ai-pascal.ps1
-~~~
+W VS Code wybierz `Terminal > Run Task > Pascal: Smoke`. Checker całej instalacji uruchom z katalogu pobranego repozytorium poleceniem `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\check-atari8-ai-pascal.ps1`.
 
 Checker sprawdza między innymi build programu i deterministyczny marker RAM.
 
