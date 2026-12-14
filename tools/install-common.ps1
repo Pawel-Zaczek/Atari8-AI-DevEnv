@@ -7,7 +7,42 @@ $env:PIP_DISABLE_PIP_VERSION_CHECK = "1"
 function Refresh-Path {
     $machine = [Environment]::GetEnvironmentVariable("Path","Machine")
     $user = [Environment]::GetEnvironmentVariable("Path","User")
-    $env:Path = "$machine;$user"
+    $current = $env:Path
+    $env:Path = (@($current,$machine,$user) | Where-Object { $_ }) -join ';'
+}
+
+function Ensure-Python {
+    foreach ($name in @("py.exe","py","python.exe","python")) {
+        $candidate = Command-Path @($name)
+        if (-not $candidate) { continue }
+        try {
+            if ($name -match '^py(\.exe)?$') {
+                & $candidate -3 -c "import venv" 2>&1 | Out-Null
+            }
+            else {
+                & $candidate -c "import venv" 2>&1 | Out-Null
+            }
+            if ($LASTEXITCODE -eq 0) { return $candidate }
+        }
+        catch { }
+    }
+    $winget = Command-Path @("winget.exe","winget")
+    if (-not $winget) { throw "Brak dzialajacego Python 3 i winget." }
+    foreach ($pkg in @("Python.Python.3.13","Python.Python.3.12")) {
+        & $winget install --id $pkg -e --accept-package-agreements --accept-source-agreements --silent --disable-interactivity | Out-Host
+        Refresh-Path
+        foreach ($name in @("py.exe","py","python.exe","python")) {
+            $candidate = Command-Path @($name)
+            if (-not $candidate) { continue }
+            try {
+                if ($name -match '^py(\.exe)?$') { & $candidate -3 -c "import venv" 2>&1 | Out-Null }
+                else { & $candidate -c "import venv" 2>&1 | Out-Null }
+                if ($LASTEXITCODE -eq 0) { return $candidate }
+            }
+            catch { }
+        }
+    }
+    throw "Nie udalo sie zainstalowac dzialajacego Python 3."
 }
 
 function Command-Path([string[]]$Names) {
@@ -129,7 +164,14 @@ function New-SkillJunction([string]$Link,[string]$Target) {
     New-Item -ItemType Junction -Path $Link -Target $Target | Out-Null
 }
 
-function Install-AISkills([string]$Project,[string]$SkillsRoot,[string]$VenvPython,[bool]$IncludeMads) {
+function Install-AISkills([string]$Project,[string]$SkillsRoot,[string]$VenvPython,[bool]$IncludeMads,[string]$BridgeRoot) {
+    $bridgeSkill = Join-Path $BridgeRoot "skills\altirra-bridge"
+    if (-not (Test-Path -LiteralPath (Join-Path $bridgeSkill "SKILL.md"))) {
+        throw "Nie znaleziono skillu AltirraBridge w $bridgeSkill."
+    }
+    $previousSkill = $env:ALTIRRA_BRIDGE_SKILLS
+    $env:ALTIRRA_BRIDGE_SKILLS = $bridgeSkill
+    try {
     foreach ($baseName in @(".agents\skills",".claude\skills")) {
         $base = Join-Path $Project $baseName
         New-Item -ItemType Directory -Force -Path $base | Out-Null
@@ -144,11 +186,20 @@ function Install-AISkills([string]$Project,[string]$SkillsRoot,[string]$VenvPyth
             throw "Instalacja skillu altirra-bridge nie powiodla sie."
         }
     }
+    }
+    finally {
+        $env:ALTIRRA_BRIDGE_SKILLS = $previousSkill
+    }
 }
 
 function Install-BridgePython([string]$Py,[string]$BridgeRoot,[string]$Venv,[string]$SkillsRoot) {
     if (-not (Test-Path (Join-Path $Venv "Scripts\python.exe"))) {
-        & $Py -3 -m venv $Venv
+        if ([IO.Path]::GetFileName($Py) -match '^py(\.exe)?$') {
+            & $Py -3 -m venv $Venv
+        }
+        else {
+            & $Py -m venv $Venv
+        }
         if ($LASTEXITCODE -ne 0) { throw "venv failed" }
     }
 
