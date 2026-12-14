@@ -9,7 +9,7 @@ $Projects=Join-Path $Root "projects"; $Project=Join-Path $Projects "atari8-ai-as
 $SkillsRoot=Join-Path $Root "skills\atari-800-skills"; $Venv=Join-Path $Runtime "python\atari8-ai"
 New-Item -ItemType Directory -Force -Path $Tools,$Runtime,$Downloads,$Projects,(Split-Path $SkillsRoot -Parent)|Out-Null
 $git=Ensure-WingetTool "Git" @("git.exe","git") @("Git.Git")
-$py=Ensure-WingetTool "Python" @("py.exe","py") @("Python.Python.3.13","Python.Python.3.12")
+$py=Ensure-Python
 $code=Ensure-WingetTool "VS Code" @("code.cmd","code.exe","code") @("Microsoft.VisualStudioCode")
 $codex=Install-AIDeveloperTools $code
 Install-LatestRepoZip "tebe6502/Mad-Assembler" (Join-Path $Tools "MADS") $Downloads $Headers -Force:$Force
@@ -26,7 +26,7 @@ $vp=Install-BridgePython $py (Join-Path $Tools "AltirraBridge") $Venv $SkillsRoo
 [Environment]::SetEnvironmentVariable("ATARI_EMULATOR",$gui,"User");$env:ATARI_EMULATOR=$gui
 if ((Test-Path $Project) -and $Force) { Remove-Item $Project -Recurse -Force}
 if (-not (Test-Path $Project)){New-Item -ItemType Directory -Force -Path $Project|Out-Null;Copy-Item (Join-Path $PSScriptRoot "template\atari8-ai-asm\*") $Project -Recurse -Force}
-Install-AISkills $Project $SkillsRoot $vp $true
+Install-AISkills $Project $SkillsRoot $vp $true (Join-Path $Tools "AltirraBridge")
 $args=@("-Root",$Root)
 if($XLROM){$args+=@("-XLROM",$XLROM)}
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "check-atari8-ai-asm.ps1") @args
