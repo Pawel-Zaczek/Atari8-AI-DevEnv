@@ -120,6 +120,12 @@ code .
 
 W VS Code użyj `Ctrl+Shift+B` (zadanie `ASM: Build`). `Terminal > Run Task` udostępnia też `ASM: Run` (buduje i otwiera XEX w AltirraSDL) oraz `ASM: Smoke` (buduje i sprawdza marker RAM przez Bridge).
 
+Po zbudowaniu możesz też uruchomić emulator z terminala projektu:
+
+~~~powershell
+..\..\runtime\python\atari8-ai\Scripts\python.exe tools\run_gui.py build\main.xex
+~~~
+
 Wynik:
 
 ~~~text
@@ -150,12 +156,15 @@ oraz odpowiedniki skills pod .claude\skills\.
 
 ## Ponowna instalacja
 
+`-Force` usuwa i odtwarza `C:\Atari8Dev\projects\atari8-ai-asm`. Zapisz własny kod przed użyciem i wróć do katalogu pobranej gałęzi:
+
 ~~~powershell
-.\install-atari8-ai-asm.ps1 -Force
+Set-Location C:\Atari8Setup\Atari8-AI-ASM
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-asm.ps1 -Force
 ~~~
 
 Z automatycznym otwarciem VS Code:
 
 ~~~powershell
-.\install-atari8-ai-asm.ps1 -Force -OpenVSCode
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-asm.ps1 -Force -OpenVSCode
 ~~~
