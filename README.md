@@ -152,6 +152,12 @@ Program jest wpisywany przez emulowaną klawiaturę do oryginalnego interpretera
 
 W VS Code `Ctrl+Shift+B` uruchamia `BASIC: Validate`. W `Terminal > Run Task` dostępne są `BASIC: Test Bridge` oraz `BASIC: Run in Altirra`. Zadanie GUI używa opcji AltirraSDL `--runbas`; w oknie emulatora trzeba wcześniej wybrać własny ROM Atari BASIC jako firmware BASIC. Zadanie Bridge ustawia ROM automatycznie przez `basicrom`.
 
+Po skonfigurowaniu ROM-u w GUI możesz uruchomić program również z terminala projektu:
+
+~~~powershell
+..\..\runtime\python\atari8-ai\Scripts\python.exe tools\run_basic_gui.py
+~~~
+
 ## Integracja AI
 
 Projekt używa:
@@ -167,16 +173,17 @@ Skill mads nie jest instalowany w module BASIC.
 
 ## Ponowna instalacja
 
-Ponowna instalacja wymaga ponownego wskazania ROM-u:
+`-Force` usuwa i odtwarza `C:\Atari8Dev\projects\atari8-ai-basic`. Zapisz własny kod przed użyciem. Ponowna instalacja wymaga też wskazania ROM-u i uruchomienia instalatora z katalogu pobranej gałęzi:
 
 ~~~powershell
-.\install-atari8-ai-basic.ps1 -BasicRom C:\ROMs\ATARIBAS.ROM -Force
+Set-Location C:\Atari8Setup\Atari8-AI-Basic
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-basic.ps1 -BasicRom C:\ROMs\ATARIBAS.ROM -Force
 ~~~
 
 Z automatycznym otwarciem VS Code:
 
 ~~~powershell
-.\install-atari8-ai-basic.ps1 -BasicRom C:\ROMs\ATARIBAS.ROM -Force -OpenVSCode
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-basic.ps1 -BasicRom C:\ROMs\ATARIBAS.ROM -Force -OpenVSCode
 ~~~
 
 
