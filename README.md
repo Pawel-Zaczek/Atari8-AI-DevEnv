@@ -10,6 +10,8 @@
 | Pascal | Mad Pascal | Mad Pascal + MADS + AltirraBridge |
 | Basic | oryginalny Atari BASIC | Atari BASIC ROM + AltirraBridge |
 
+Gałąź `main` zawiera instrukcję wyboru modułu. Instalatory i szablony projektów znajdują się w gałęziach `ASM`, `Pascal` i `Basic`.
+
 ## Instalacja krok po kroku
 
 ### 1. Wymagania
@@ -125,6 +127,18 @@ cd C:\Atari8Dev\projects\atari8-ai-basic
 code .
 ~~~
 
+### 8. Uruchom zadania w VS Code
+
+`Ctrl+Shift+B` uruchamia domyślne zadanie budowania lub walidacji. Pozostałe są dostępne przez `Terminal > Run Task`:
+
+| Moduł | Zadania |
+|---|---|
+| ASM | `ASM: Build`, `ASM: Run`, `ASM: Smoke` |
+| Pascal | `Pascal: Build`, `Pascal: Run`, `Pascal: Smoke` |
+| Basic | `BASIC: Validate`, `BASIC: Run in Altirra`, `BASIC: Test Bridge` |
+
+Zadania Run najpierw wykonują build lub walidację. Zadania Bridge wymagają zainstalowanego AltirraBridgeServer; `BASIC: Run in Altirra` wymaga jednorazowego wskazania własnego ROM Atari BASIC w GUI emulatora. Szczegóły znajdują się w README wybranej gałęzi.
+
 ## Wspólna struktura katalogów
 
 ~~~text
@@ -148,10 +162,11 @@ Scenariusze z ilmenit/atari-800-skills/scripts/emulator_smoke.py zostały przeni
 
 ## Ponowna instalacja
 
-Każdy moduł można odtworzyć z parametrem -Force. Przykład ASM:
+Parametr `-Force` usuwa i odtwarza katalog startera danego modułu pod `C:\Atari8Dev\projects`. Zapisz własne zmiany z tego katalogu przed użyciem. Polecenie uruchom z katalogu pobranej gałęzi, nie z projektu startera. Przykład ASM:
 
 ~~~powershell
-.\install-atari8-ai-asm.ps1 -Force
+Set-Location C:\Atari8Setup\Atari8-AI-ASM
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-atari8-ai-asm.ps1 -Force
 ~~~
 
 Szczegółowe instrukcje znajdują się w README odpowiedniej gałęzi.
